@@ -56,8 +56,14 @@ extension ServiceActor {
                         // Ensure the task reference is reset after completion or failure.
                         defer { refreshTask = nil }
 
+                        // The user session the credential belongs to.
+                        let userSession = fileCacheStore?.userSession
+
                         // Perform the actual token refresh.
                         let refreshed = try await refreshAccessToken(using: endpoint, credential: credential, writable: writable)
+
+                        // Another user may have signed in while the token was refreshed. Do not replace their credential.
+                        try validate(userSession)
 
                         // Store the new credential here, not in the awaiting caller. Store and clear the task reference
                         // together without suspending, so no caller can see an expired credential with a nil task and start a

@@ -34,6 +34,15 @@ final class KeyDerivationProbe: @unchecked Sendable {
 
     // MARK: - Computed Properties
 
+    /// Returns the number of times the request carrying this probe resolved its path.
+    var count: Int {
+        lock.lock()
+
+        defer { lock.unlock() }
+
+        return derivations
+    }
+
     /// Returns `true` once a key was derived from the request carrying this probe.
     var isDerived: Bool {
         lock.lock()

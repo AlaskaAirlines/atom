@@ -18,15 +18,13 @@ import Foundation
 
 // MARK: - AtomPlugin
 
-/// A composable behavior wrapped around request execution.
+/// A protocol that allows plugins to intercept requests and downloads.
 ///
-/// Plugins run outside de-duplication and authorization, in the order they are passed to
-/// `ServiceConfiguration(plugins:)`. The first element is outermost. Each plugin receives the request and a
-/// `next` handler, and may:
+/// Plugins are executed in the order they are provided to `ServiceConfiguration`,
+/// before authorization and request deduplication.
 ///
-/// - Inspect or replace the request before passing it on
-/// - Short circuit by throwing without calling `next`
-/// - Wrap or reclassify whatever `next` returns or throws
+/// A plugin can inspect or modify a request, return a response without making
+/// a network request, or throw an error to prevent further processing.
 ///
 /// ## Usage
 /// ```swift
@@ -37,32 +35,40 @@ import Foundation
 /// }
 /// ```
 public protocol AtomPlugin: Sendable {
-    /// Handles a request, optionally passing it along to the rest of the pipeline.
+    /// Handles a request and optionally forwards it to the next handler.
     ///
     /// - Parameters:
     ///   - requestable: The request to handle.
-    ///   - next:        The handler representing the rest of the pipeline.
+    ///   - next: The handler used to continue processing the request.
     ///
-    /// - Returns: The raw `AtomResponse`.
-    /// - Throws:  `AtomError` if the plugin short circuits, or whatever `next` throws.
+    /// - Returns: An `AtomResponse` instance.
+    /// - Throws: An `AtomError` if the request fails.
     func send(_ requestable: any Requestable, next: NextHandler) async throws(AtomError) -> AtomResponse
+
+    /// Handles a file download and optionally forwards it to the next handler.
+    ///
+    /// The default implementation forwards the request unchanged.
+    /// Implement this method if your plugin needs to handle file downloads.
+    ///
+    /// - Parameters:
+    ///   - requestable: The download request to handle.
+    ///   - next: The handler used to continue processing the download.
+    ///
+    /// - Returns: An `AtomDownload` instance.
+    /// - Throws: An `AtomError` if the download fails.
+    func download(_ requestable: any Requestable, next: DownloadNextHandler) async throws(AtomError) -> AtomDownload
 }
 
 // MARK: - NextHandler
 
-/// The handler a plugin calls to hand a request to the rest of the pipeline.
+/// A handler used by a plugin to continue processing a request.
 ///
-/// Calling this runs every remaining plugin, then de-duplication, authorization, and finally the transport. A
-/// plugin that returns without calling it has short circuited the request.
-///
-/// This is a type rather than a closure alias on purpose. Typed throws in a *function type* requires iOS 18
-/// runtime support, and the library targets iOS 17. Wrapping an untyped closure and restoring the typed
-/// error at the call boundary keeps `throws(AtomError)` on the API without raising the deployment target, the
-/// same trick `Task.typedValue()` and `withAtomCheckedContinuation` already use.
+/// Calling the handler passes the request to the next plugin or, if there
+/// are no remaining plugins, to Atom for execution.
 public struct NextHandler: Sendable {
     // MARK: - Properties
 
-    /// The wrapped pipeline continuation.
+    /// The closure used to continue processing the request.
     private let handler: @Sendable (any Requestable) async throws -> AtomResponse
 
     // MARK: - Lifecycle
@@ -70,21 +76,91 @@ public struct NextHandler: Sendable {
     /// Creates a `NextHandler` given the provided parameter(s).
     ///
     /// - Parameters:
-    ///   - handler: The work representing the rest of the pipeline.
+    ///   - handler: The closure used to continue processing the request.
     public init(_ handler: @escaping @Sendable (any Requestable) async throws -> AtomResponse) {
         self.handler = handler
     }
 
     // MARK: - Functions
 
-    /// Passes the request to the rest of the pipeline.
+    /// Continues processing the request.
     ///
     /// - Parameters:
-    ///   - requestable: The request to pass along.
+    ///   - requestable: The request to process.
     ///
-    /// - Returns: The raw `AtomResponse`.
-    /// - Throws:  `AtomError`, mapped from any underlying error.
+    /// - Returns: An `AtomResponse` instance.
+    /// - Throws: An `AtomError` if the request fails.
     public func callAsFunction(_ requestable: any Requestable) async throws(AtomError) -> AtomResponse {
+        do {
+            return try await handler(requestable)
+        } catch {
+            throw (error as? AtomError) ?? .unexpected
+        }
+    }
+}
+
+// MARK: - Default Implementation
+
+/// Default implementation for the `AtomPlugin` protocol.
+extension AtomPlugin {
+    /// Forwards the download request to the next handler.
+    ///
+    /// - Parameters:
+    ///   - requestable: The download request to handle.
+    ///   - next: The handler used to continue processing the download.
+    ///
+    /// - Returns: An `AtomDownload` instance.
+    /// - Throws: An `AtomError` if the download fails.
+    public func download(_ requestable: any Requestable, next: DownloadNextHandler) async throws(AtomError) -> AtomDownload {
+        try await next(requestable)
+    }
+}
+
+// MARK: - DownloadNextHandler
+
+/// A handler used by a plugin to continue processing a file download.
+///
+/// Calling the handler passes the request to the next plugin or, if there
+/// are no remaining plugins, to Atom for execution.
+public struct DownloadNextHandler: Sendable {
+    // MARK: - Properties
+
+    /// The user session the download belongs to, if any.
+    let userSession: UserSession?
+
+    /// The closure used to continue processing the download.
+    private let handler: @Sendable (any Requestable) async throws -> AtomDownload
+
+    // MARK: - Lifecycle
+
+    /// Creates a `DownloadNextHandler` given the provided parameter(s).
+    ///
+    /// - Parameters:
+    ///   - handler: The closure used to continue processing the download.
+    public init(_ handler: @escaping @Sendable (any Requestable) async throws -> AtomDownload) {
+        self.init(userSession: nil, handler)
+    }
+
+    /// Creates a `DownloadNextHandler` given the provided parameter(s).
+    ///
+    /// - Parameters:
+    ///   - userSession: The user session the download belongs to, if any.
+    ///   - handler:     The closure used to continue processing the download.
+    init(userSession: UserSession?, _ handler: @escaping @Sendable (any Requestable) async throws -> AtomDownload) {
+        self.handler = handler
+        self.userSession = userSession
+    }
+
+    // MARK: - Functions
+
+    /// Continues processing the download.
+    ///
+    /// - Parameters:
+    ///   - requestable: The download request to process.
+    ///
+    /// - Returns: An `AtomDownload` instance.
+    /// - Throws: An `AtomError` if the download fails.
+    public func callAsFunction(_ requestable: any Requestable) async throws(AtomError) -> AtomDownload {
         do {
             return try await handler(requestable)
         } catch {

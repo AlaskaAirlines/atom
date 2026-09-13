@@ -19,21 +19,22 @@ import Foundation
 // MARK: - Helper Properties and Methods
 
 extension HTTPURLResponse {
-    /// Convenience initializer for creating an `HTTPURLResponse` with just a status code.
+    /// Convenience initializer for creating an `HTTPURLResponse` with a status code and, optionally, header fields.
     ///
     /// - Parameters:
-    ///   - statusCode: The HTTP status code for the response.
+    ///   - statusCode:   The HTTP status code for the response.
+    ///   - headerFields: The response header fields. Defaults to `nil`.
     ///
     /// - Returns: An optional `HTTPURLResponse` instance. Returns `nil` if `URL.empty` is `nil`,
     ///   which should not happen under normal circumstances since `URL.empty` is statically defined.
     ///
     /// - Note: Uses a predefined empty URL (`URL.empty`) which defaults to "/". This initializer
-    ///   omits specifying the HTTP version and header fields, setting them to `nil`.
-    convenience init?(statusCode: Int) {
+    ///   omits specifying the HTTP version, setting it to `nil`.
+    convenience init?(statusCode: Int, headerFields: [String: String]? = nil) {
         guard let empty = URL.empty else {
             return nil
         }
 
-        self.init(url: empty, statusCode: statusCode, httpVersion: nil, headerFields: nil)
+        self.init(url: empty, statusCode: statusCode, httpVersion: nil, headerFields: headerFields)
     }
 }

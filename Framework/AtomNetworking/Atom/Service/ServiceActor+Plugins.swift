@@ -19,6 +19,35 @@ import Foundation
 // MARK: - Plugins
 
 extension ServiceActor {
+    /// Downloads a file using the configured plugins.
+    ///
+    /// Plugins are executed in the order they are provided to `ServiceConfiguration`.
+    /// For example, placing `FileCachePlugin` before `ConnectivityPlugin` allows
+    /// cached files to be retrieved when the device is offline.
+    ///
+    /// - Parameters:
+    ///   - requestable: The download request to process.
+    ///   - userSession: The user session the download belongs to, if any.
+    ///
+    /// - Returns: An `AtomDownload` instance containing the file URL and response.
+    /// - Throws:  An `AtomError` if a plugin or the download fails.
+    func pluggedDownload(for requestable: any Requestable, userSession: UserSession?) async throws(AtomError) -> AtomDownload {
+        var handler: DownloadNextHandler = .init(userSession: userSession) { requestable in
+            try await self.transportDownload(for: requestable, userSession: userSession)
+        }
+
+        // Build the chain in reverse so plugins execute in the configured order.
+        for plugin in serviceConfiguration.plugins.reversed() {
+            let next = handler
+
+            handler = DownloadNextHandler(userSession: userSession) { requestable in
+                try await plugin.download(requestable, next: next)
+            }
+        }
+
+        return try await handler(requestable)
+    }
+
     /// Executes a request through the configured plugin chain.
     ///
     /// Starts with the normal request path and then wraps it with each plugin.

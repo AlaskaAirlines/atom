@@ -45,11 +45,17 @@ actor ServiceActor: Sendable {
     /// Decoder used for decoding refreshed credentials.
     let credentialDecoder: JSONDecoder
 
+    /// Manages the cached files and the current user session, if `FileCachePlugin` is configured.
+    let fileCacheStore: FileCacheStore?
+
     /// Tracks the currently running refresh task, if one exists.
     var refreshTask: Task<TokenCredential, Error>?
 
     /// Tracks in-flight GET requests so identical concurrent calls collapse into a single call.
     var inFlightRequests: [RequestKey: Task<AtomResponse, Error>] = .init()
+
+    /// Tracks in-flight downloads so identical concurrent calls collapse into a single transfer.
+    var inFlightDownloads: [RequestKey: Task<AtomDownload, Error>] = .init()
 
     /// Queue manager used to serialize request execution when a refresh is required.
     let requestableQueueManager: RequestableQueueManager
@@ -73,6 +79,7 @@ actor ServiceActor: Sendable {
         self.requestableQueueManager = RequestableQueueManager()
         self.serviceConfiguration = serviceConfiguration
         self.credentialDecoder = JSONDecoder()
+        self.fileCacheStore = serviceConfiguration.plugins.lazy.compactMap { $0 as? FileCachePlugin }.first?.store
         self.session = session ?? URLSession(
             configuration: serviceConfiguration.sessionConfiguration,
             delegate: Interceptor(for: .network, isEnabled: serviceConfiguration.isLogEnabled),

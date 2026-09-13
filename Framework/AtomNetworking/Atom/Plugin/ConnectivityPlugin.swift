@@ -76,6 +76,22 @@ public struct ConnectivityPlugin: AtomPlugin {
 
     // MARK: - Functions
 
+    /// Checks for internet connectivity before proceeding with the download.
+    ///
+    /// - Parameters:
+    ///   - requestable: The download request to handle.
+    ///   - next:        The handler used to continue processing the download.
+    ///
+    /// - Returns: An `AtomDownload` instance.
+    /// - Throws: `AtomError.connectivity` if the device remains offline beyond the configured settling interval, or an `AtomError` if the download fails.
+    public func download(_ requestable: any Requestable, next: DownloadNextHandler) async throws(AtomError) -> AtomDownload {
+        if let refusal = await refusal() {
+            throw refusal
+        }
+
+        return try await next(requestable)
+    }
+
     /// Refuses the request if the path has settled into being unsatisfied, otherwise passes it along.
     ///
     /// - Parameters:
@@ -86,12 +102,26 @@ public struct ConnectivityPlugin: AtomPlugin {
     /// - Throws:  `AtomError.connectivity` when the request is refused, or whatever the rest of the pipeline
     ///            throws.
     public func send(_ requestable: any Requestable, next: NextHandler) async throws(AtomError) -> AtomResponse {
+        if let refusal = await refusal() {
+            throw refusal
+        }
+
+        return try await next(requestable)
+    }
+
+    /// Returns the error to refuse with, or `nil` when the request should be allowed through.
+    ///
+    /// Both members ask the same question, so the settling rule lives here once rather than being written
+    /// twice and drifting.
+    ///
+    /// - Returns: An `AtomError` instance when the path has settled into being unsatisfied, otherwise `nil`.
+    private func refusal() async -> AtomError? {
         let snapshot = await monitor.snapshot
 
         guard snapshot.status == .unsatisfied, snapshot.changedAt.duration(to: ContinuousClock().now) >= settlingInterval else {
-            return try await next(requestable)
+            return nil
         }
 
-        throw .connectivity(ConnectivityError(reason: .gated, interface: snapshot.interface))
+        return .connectivity(ConnectivityError(reason: .gated, interface: snapshot.interface))
     }
 }
