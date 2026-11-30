@@ -31,15 +31,19 @@ extension URLResponse {
         return (200 ... 299).contains(response.statusCode)
     }
 
-    /// Returns a textual representation of this instance, suitable for debugging.
-    override public var debugDescription: String {
+    /// Returns a textual representation of this instance for Atom's opt-in logging.
+    ///
+    /// Header values are left out, since they can carry cookies and credentials.
+    var atomLogDescription: String {
         guard let response = self as? HTTPURLResponse else {
-            return description
+            return "↘︎ Response Code: none"
         }
+
+        let headerNames = response.allHeaderFields.keys.compactMap { $0 as? String }.sorted()
 
         return """
         ↘︎ Response Code: \(response.statusCode)
-        ↘︎ Response Headers: \(response.allHeaderFields as NSDictionary)
+        ↘︎ Response Header Names: \(headerNames)
         """
     }
 }

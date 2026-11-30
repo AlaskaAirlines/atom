@@ -19,19 +19,20 @@ import Foundation
 // MARK: - Helper Properties and Methods
 
 extension URLSessionTask {
-    /// Returns a textual representation of this instance, suitable for debugging.
-    override open var debugDescription: String {
-        let serverError = error?.localizedDescription ?? .init()
+    /// Returns a textual representation of this instance for Atom's opt-in logging.
+    ///
+    /// Errors are reported by domain and code only, since their descriptions can carry request data.
+    var atomLogDescription: String {
+        let serverError = (error as NSError?).map { "\n❗️Task Error: \($0.domain) \($0.code)" } ?? .init()
         let identifier: String = .init("❗️Task id: \(taskIdentifier)")
-        let request = originalRequest?.debugDescription ?? .init()
-        let serverResponse = response?.debugDescription ?? .init()
+        let request = originalRequest?.atomLogDescription ?? .init()
+        let serverResponse = response?.atomLogDescription ?? .init()
 
         return """
 
         \(identifier)
         \(request)
-        \(serverResponse)
-        \(serverError)
+        \(serverResponse)\(serverError)
         """
     }
 }

@@ -35,4 +35,21 @@ final class URLResponseExtensionsTests: XCTestCase {
         // Then
         XCTAssertTrue(urlResponse.isSuccess)
     }
+
+    func testAtomLogDescriptionKeepsStatusAndHeaderNamesButLeavesOutHeaderValues() throws {
+        // Given
+        let url = try XCTUnwrap(URL(string: "https://api.example.test/v1/profile"))
+        let headers = ["Content-Type": "application/json", "Set-Cookie": "session=SYNTHETIC-COOKIE", "WWW-Authenticate": "Bearer SYNTHETIC-CHALLENGE"]
+        let response: URLResponse = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 401, httpVersion: nil, headerFields: headers))
+
+        // When
+        let description = response.atomLogDescription
+
+        // Then
+        XCTAssertTrue(description.contains("↘︎ Response Code: 401"))
+        XCTAssertTrue(description.contains("Content-Type"))
+        XCTAssertTrue(description.contains("Set-Cookie"))
+        XCTAssertFalse(description.contains("SYNTHETIC"))
+        XCTAssertFalse(description.contains("application/json"))
+    }
 }

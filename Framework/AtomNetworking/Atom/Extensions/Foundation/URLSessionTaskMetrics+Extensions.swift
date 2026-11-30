@@ -19,8 +19,8 @@ import Foundation
 // MARK: - Helper Properties and Methods
 
 extension URLSessionTaskMetrics {
-    /// Returns a textual representation of this instance, suitable for debugging.
-    override open var debugDescription: String {
+    /// Returns a textual representation of this instance for Atom's opt-in logging.
+    var atomLogDescription: String {
         """
         → Duration: \(taskInterval.duration)
         """

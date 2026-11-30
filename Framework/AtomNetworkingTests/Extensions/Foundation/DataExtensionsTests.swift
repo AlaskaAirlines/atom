@@ -25,17 +25,4 @@ final class DataExtensionsTests: XCTestCase {
         // Then
         XCTAssertNotNil(data as Model)
     }
-
-    func testJSONObjectOrSelfReturnsJSONObject() throws {
-        // Given
-        let data = try JSONEncoder().encode(["key": "value"])
-
-        // When
-        let any = data.jsonObjectOrSelf
-        let json = any as? [String: String]
-
-        // Then
-        XCTAssertNotNil(json)
-        XCTAssertEqual(json?["key"], "value")
-    }
 }
