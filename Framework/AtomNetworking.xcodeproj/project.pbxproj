@@ -160,6 +160,7 @@
 		67E50C032E5B020000EE0003 /* AuthenticationMethodExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67E50B032E5B020000EE0003 /* AuthenticationMethodExtensionsTests.swift */; };
 		67E50C042E5B020000EE0004 /* ServiceConfigurationExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67E50B042E5B020000EE0004 /* ServiceConfigurationExtensionsTests.swift */; };
 		67E50C052E5B020000EE0005 /* TokenCredentialExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67E50B052E5B020000EE0005 /* TokenCredentialExtensionsTests.swift */; };
+		67E50C062E5B020000EE0006 /* InterceptorExtensionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67E50B062E5B020000EE0006 /* InterceptorExtensionsTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -328,6 +329,7 @@
 		67E50B022E5B020000EE0002 /* JSONDecoderExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONDecoderExtensionsTests.swift; sourceTree = "<group>"; };
 		67E50B032E5B020000EE0003 /* AuthenticationMethodExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationMethodExtensionsTests.swift; sourceTree = "<group>"; };
 		67E50B042E5B020000EE0004 /* ServiceConfigurationExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceConfigurationExtensionsTests.swift; sourceTree = "<group>"; };
+		67E50B062E5B020000EE0006 /* InterceptorExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InterceptorExtensionsTests.swift; sourceTree = "<group>"; };
 		67E50B052E5B020000EE0005 /* TokenCredentialExtensionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenCredentialExtensionsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -599,6 +601,7 @@
 				67F83B8A2D23279400B9880A /* AtomExtensionsTests.swift */,
 				67F83B362D1F891100B9880A /* AtomResponseExtensionsTests.swift */,
 				67E50B032E5B020000EE0003 /* AuthenticationMethodExtensionsTests.swift */,
+				67E50B062E5B020000EE0006 /* InterceptorExtensionsTests.swift */,
 				67E50B042E5B020000EE0004 /* ServiceConfigurationExtensionsTests.swift */,
 				67E50B052E5B020000EE0005 /* TokenCredentialExtensionsTests.swift */,
 			);
@@ -998,6 +1001,7 @@
 				67E50C032E5B020000EE0003 /* AuthenticationMethodExtensionsTests.swift in Sources */,
 				67E50C042E5B020000EE0004 /* ServiceConfigurationExtensionsTests.swift in Sources */,
 				67E50C052E5B020000EE0005 /* TokenCredentialExtensionsTests.swift in Sources */,
+				67E50C062E5B020000EE0006 /* InterceptorExtensionsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

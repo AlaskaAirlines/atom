@@ -17,18 +17,32 @@
 import Foundation
 import os.log
 
-// MARK: - Protocol Conformance
+// MARK: - Interceptor + URLSessionTaskDelegate
 
 extension Interceptor: URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
-        guard isEnabled else {
+        guard let logValue = logValue(for: task, metrics: metrics) else {
             return
         }
 
-        // Create formatted log value.
-        let logValue = "\(String(reflecting: task))\(String(reflecting: metrics))"
-
         // Log task using os_log.
         os_log(.info, log: log, "%@", logValue)
+    }
+}
+
+// MARK: - Helper Functions
+
+extension Interceptor {
+    /// Returns the formatted log value for a finished task, or `nil` when logging is disabled.
+    ///
+    /// - Parameters:
+    ///   - task:    The task that finished.
+    ///   - metrics: The metrics collected for the task.
+    func logValue(for task: URLSessionTask, metrics: URLSessionTaskMetrics) -> String? {
+        guard isEnabled else {
+            return nil
+        }
+
+        return "\(task.atomLogDescription)\n\(metrics.atomLogDescription)"
     }
 }

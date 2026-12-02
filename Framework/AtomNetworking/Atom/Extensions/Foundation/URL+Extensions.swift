@@ -27,4 +27,19 @@ extension URL {
     /// - Note: Although it's considered "empty", it actually points to the root directory
     ///   of the current server or filesystem context.
     static let empty: URL? = .init(string: "/")
+
+    /// Returns this URL for Atom's opt-in logging: scheme and host only.
+    ///
+    /// The path, query, fragment and user info are left out, since they can carry credentials or guest data.
+    var atomLogDescription: String {
+        guard
+            let components = URLComponents(url: self, resolvingAgainstBaseURL: true),
+            let scheme = components.scheme,
+            let host = components.host
+        else {
+            return "none"
+        }
+
+        return "\(scheme)://\(host)"
+    }
 }

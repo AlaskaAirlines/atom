@@ -19,22 +19,19 @@ import Foundation
 // MARK: - Helper Properties and Methods
 
 extension URLRequest {
-    /// Returns a textual representation of this instance, suitable for debugging.
+    /// Returns a textual representation of this instance for Atom's opt-in logging.
     ///
-    /// If the request does not contain a valid URL, default description will be returned
-    /// without evaluating remaining properties of this request.
-    var debugDescription: String {
-        guard let url else {
-            return description
-        }
-
-        let body = httpBody ?? .init()
-        let headers = allHTTPHeaderFields ?? .init()
+    /// Header values, the URL path and query, and the body are left out, since they can carry
+    /// credentials or guest data. Only header names, the URL scheme and host, and the body size are included.
+    var atomLogDescription: String {
+        let body = httpBody.map { "\($0.count) bytes" } ?? "none"
+        let headerNames = allHTTPHeaderFields?.keys.sorted() ?? []
         let method = httpMethod ?? .init()
+        let url = url?.atomLogDescription ?? "none"
 
         return """
-        ↖︎ Request Body: \(body.jsonObjectOrSelf)
-        ↖︎ Request Headers: \(headers)
+        ↖︎ Request Body: \(body)
+        ↖︎ Request Header Names: \(headerNames)
         ↖︎ Request Method: \(method)
         ↖︎ Request URL: \(url)
         """

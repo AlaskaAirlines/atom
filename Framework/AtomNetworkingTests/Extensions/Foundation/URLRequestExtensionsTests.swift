@@ -108,4 +108,37 @@ final class URLRequestExtensionsTests: XCTestCase {
         // Then
         XCTAssertEqual(request.cachePolicy, .reloadIgnoringLocalCacheData)
     }
+
+    func testAtomLogDescriptionKeepsNamesAndSizesButLeavesOutCredentialsPathQueryAndBody() throws {
+        // Given
+        let url =
+            try XCTUnwrap(
+                URL(
+                    string: "https://synthetic-user:synthetic-password@api.example.test/v1/reservations/SYNTHETIC-PNR?token=SYNTHETIC-QUERY-TOKEN&lastName=Testpassenger#SYNTHETIC-FRAGMENT"
+                )
+            )
+        let body: Data = .init("{\"firstName\":\"Jane\",\"lastName\":\"Testpassenger\"}".utf8)
+        var request: URLRequest = .init(url: url)
+
+        request.httpMethod = "POST"
+        request.httpBody = body
+        request.setValue("Bearer SYNTHETIC-ACCESS-TOKEN", forHTTPHeaderField: "Authorization")
+        request.setValue("session=SYNTHETIC-COOKIE", forHTTPHeaderField: "Cookie")
+        request.setValue("SYNTHETIC-API-KEY", forHTTPHeaderField: "X-Api-Key")
+
+        // When
+        let description = request.atomLogDescription
+
+        // Then
+        XCTAssertEqual(description, """
+        ↖︎ Request Body: \(body.count) bytes
+        ↖︎ Request Header Names: ["Authorization", "Cookie", "X-Api-Key"]
+        ↖︎ Request Method: POST
+        ↖︎ Request URL: https://api.example.test
+        """)
+
+        for secret in ["SYNTHETIC", "synthetic", "Bearer", "session=", "Jane", "Testpassenger", "reservations", "token"] {
+            XCTAssertFalse(description.contains(secret), "Log text contains \(secret)")
+        }
+    }
 }
