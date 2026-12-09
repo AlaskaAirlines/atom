@@ -1,12 +1,12 @@
-## Overview
+# Atom
 
 The lightweight & delightful networking library.
 
-Atom is a wrapper library built around a subset of features offered by `URLSession` with added ability to decode data into models, handle access token refresh and authorization headers on behalf of the client, and more. It takes advantage of Swift features such as default implementation for protocols, generics and `Decodable` to make it extremely easy to integrate and use in an existing project. Atom offers support for any endpoint, a much stricter URL host and path validation, comprehensive [documentation](https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html) and an example application to eliminate any guesswork.
+Atom is a lightweight networking library built on top of `URLSession`. It simplifies decoding responses into models, refreshing access tokens, and applying authorization headers on behalf of the client. It takes advantage of Swift features such as default protocol implementations, generics, and `Decodable` to make it easy to integrate and use in an existing project. Atom supports any endpoint, provides strict URL host and path validation, and includes comprehensive [documentation](https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html) and an example application to eliminate guesswork.
 
 
 ## Features
-- [x] Simple to setup, easy to use & efficient
+- [x] Simple to set up, easy to use & efficient
 - [x] Supports any endpoint
 - [x] Supports Multipath TCP configuration
 - [x] Handles object decoding from data returned by the service
@@ -26,18 +26,6 @@ Atom is a wrapper library built around a subset of features offered by `URLSessi
 * Xcode 16.0+
 * Swift 6.0+
 
-
-## What is new in 5.1
-
-Atom no longer inherits a response cache. Until 5.1 Atom never set the session's cache, so every consumer silently got whichever cache their `SessionConfiguration` happened to carry. `.ephemeral`, the default, carried a private cache of 512,000 bytes. `.default` carried `URLCache.shared`, the same instance as the rest of the host app. Atom 5.1 assigns the cache you supply, and `nil` when you supply none, so responses are not cached unless you ask for them to be. Read [Response caching](#response-caching) for the new switches, and [the Atom 5.0 to 5.1 migration guide](Migrations/002-v5.0-to-v5.1.md) if you want the old behavior back.
-
-`resume(decoding:)` returns the decoded model together with the response it came from. Purely additive. Use it when you need a response header, such as `Date` or `ETag`, as well as the model.
-
-## Migrating to 5.0
-
-Atom 5.0 raises the deployment target to iOS 17 and reports being offline as its own `AtomError` case. Both are breaking changes. See [the Atom 4.x to 5.0 migration guide](Migrations/001-v4-to-v5.md) for what changed and what to do about it.
-
-
 ## Installation
 
 ### Swift Package Manager
@@ -50,7 +38,7 @@ If you are using Xcode, adding Atom as a dependency is even easier. First, selec
 
 `https://github.com/alaskaairlines/atom/`
 
-At this point you can setup your project to either use a branch or tagged version of the package.
+At this point, you can configure your project to use either a branch or a tagged version of the package.
 
 ## Usage
 Getting started is easy. First, create an instance of Atom.
@@ -61,10 +49,10 @@ let atom = Atom()
 
 In the above example, the default configuration will be used. This configuration sets up URLSession to use an ephemeral session and ensures that the data returned by the service is available on the main thread when calling completion-based APIs.
 
-When using async/await APIs, Atom will return results on the same thread where `URLSession` returns data. You are empowered to use custom actors or apply the `@MainActor` attribute to a function or an entire type (e.g., `ViewModel`) to ensure operations run on the main thread.
+When using async/await APIs, Atom does not guarantee main-thread execution. Use actor isolation as appropriate, or apply the `@MainActor` attribute to a function or an entire type (e.g., `ViewModel`) when working with UI state.
 
 
-Any endpoint needs to conform and implement `Requestable` protocol. The `Requestable ` protocol provides default implementation for all of its properties - except for the `func baseURL() throws(AtomError) -> BaseURL`. See [documentation](https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html) for more information.
+Every endpoint must conform to the `Requestable` protocol. The protocol provides default implementations for its requirements, except for `func baseURL() throws(AtomError) -> BaseURL`. See [documentation](https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html) for more information.
 
 ```swift
 extension Seatmap {
@@ -78,7 +66,7 @@ extension Seatmap {
 }
 ```
 
-Atom offers a handful of methods with support for fully decoded model objects, raw data,  or status indicating success / failure of a request.
+Atom offers methods that return fully decoded models, raw data, or a status indicating the success or failure of a request.
 
 ```swift
 typealias Endpoint = Seatmap.Endpoint
@@ -124,7 +112,7 @@ extension Seatmap {
 }
 ```
 
-Requests are matched on their HTTP method and fully-resolved URL - including query items, but ignoring the `Authorization` header. De-duplication therefore behaves the same across every authentication method.
+Requests are matched on their HTTP method and fully-resolved URL - including query items, but ignoring the `Authorization` header. De-duplication therefore behaves the same across every authentication method. Disable it for endpoints where the same URL can return different responses based on authorization or other request headers.
 
 ### Response caching
 
@@ -159,7 +147,7 @@ There are three options:
 | `.revalidatingWithService` | Always call the service, but reuse the stored body when the service returns `304`. |
 | `.whileCacheFresh` | Use the cached response while the service says it is fresh. |
 
-### Authenticated services
+#### Authenticated services
 
 Use a memory-only cache:
 
@@ -175,7 +163,7 @@ responseCache.removeAllCachedResponses()
 
 If the app has its own persistent store, clear that too.
 
-### Pull to refresh
+#### Pull to refresh
 
 Be careful with `.whileCacheFresh`.
 
@@ -183,7 +171,7 @@ A user can pull to refresh and still get the cached response without the service
 
 For a forced refresh, use `.disabled` for that request or use `.revalidatingWithService` when every refresh must reach the service.
 
-### If the app already owns freshness
+#### App-managed freshness
 
 If the app already persists data and decides when it is stale, avoid `.whileCacheFresh`.
 
@@ -238,7 +226,7 @@ The default monitor is `PathMonitor`, built on `NWPathMonitor`. It starts on the
 ConnectivityPlugin(monitor: AppNetworkMonitor())
 ```
 
-#### Writing your own
+#### Writing a custom plugin
 
 Conform to `AtomPlugin` and implement one function:
 
@@ -280,7 +268,7 @@ Atom can be configured to apply authorization headers on behalf of the client. I
 
 However, if the token refresh attempt fails, all subsequent network calls will fail.
 
-### Basic
+#### Basic authentication
 
 You can configure Atom to apply `Basic` authorization header like this:
 
@@ -331,8 +319,8 @@ let atom: Atom = {
 
 Once configured, Atom will combine username and password into a single string `username:password`, encode the result using base 64 encoding algorithm and apply it to a request as a `Authorization: Basic TGlmZSBoYXMgYSBtZWFuaW5nLg==` header key-value.
 
-### Bearer
-You can configure Atom to apply `Bearer ` authorization header. Here is an example:
+#### Bearer authentication
+You can configure Atom to apply a `Bearer` authorization header. Here is an example:
 
 ```swift
 final class TokenManager: TokenCredentialWritable {
@@ -367,7 +355,7 @@ Once configured, Atom will apply authorization header to a request as `Authoriza
 
 **NOTE:** Please ensure that any type conforming to `TokenCredentialWritable` writes and reads keychain values in a thread-safe manner. The successful token refresh depends on being able to read the new token credential value after it has been saved to the keychain following a refresh.
 
-Also, Atom will only decode token credential from a JSON objecting returned in this form:
+Also, Atom will only decode token credential from a JSON object returned in this form:
 
 ```json
 {
@@ -381,7 +369,7 @@ The above response is in accordance with [RFC 6749, section 1.5](https://tools.i
 
 **NOTE:** In a high-throughput scenario where the client enqueues a large number of network calls, it’s best practice to adjust the token’s expiration time to account for the service timeout. If your `ServiceTimeout` is set to the default of 30 seconds, configure `TokenCredentialWritable` to subtract those 30 seconds from the token’s expiration time. This ensures every enqueued call has at least 30 seconds to complete before the token expires.
 
-For more information and Atom usage example, please see [documentation](https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html) and the provided Example application.
+For more information and an Atom usage example, please see [documentation](https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html) and the provided Example application.
 
 ## Communication
 * If you found a bug, open an issue.

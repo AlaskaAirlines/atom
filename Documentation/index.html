@@ -89,12 +89,6 @@
               <li class="nav-group-task">
                 <a href="Extensions/URLResponse.html">URLResponse</a>
               </li>
-              <li class="nav-group-task">
-                <a href="Extensions/URLSessionTask.html">URLSessionTask</a>
-              </li>
-              <li class="nav-group-task">
-                <a href="Extensions/URLSessionTaskMetrics.html">URLSessionTaskMetrics</a>
-              </li>
             </ul>
           </li>
           <li class="nav-group-name">
@@ -197,15 +191,15 @@
         <section>
           <section class="section">
             
-            <h2 id='overview' class='heading'>Overview</h2>
+            <h1 id='atom' class='heading'>Atom</h1>
 
 <p>The lightweight &amp; delightful networking library.</p>
 
-<p>Atom is a wrapper library built around a subset of features offered by <code>URLSession</code> with added ability to decode data into models, handle access token refresh and authorization headers on behalf of the client, and more. It takes advantage of Swift features such as default implementation for protocols, generics and <code>Decodable</code> to make it extremely easy to integrate and use in an existing project. Atom offers support for any endpoint, a much stricter URL host and path validation, comprehensive <a href="https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html">documentation</a> and an example application to eliminate any guesswork.</p>
+<p>Atom is a lightweight networking library built on top of <code>URLSession</code>. It simplifies decoding responses into models, refreshing access tokens, and applying authorization headers on behalf of the client. It takes advantage of Swift features such as default protocol implementations, generics, and <code>Decodable</code> to make it easy to integrate and use in an existing project. Atom supports any endpoint, provides strict URL host and path validation, and includes comprehensive <a href="https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html">documentation</a> and an example application to eliminate guesswork.</p>
 <h2 id='features' class='heading'>Features</h2>
 
 <ul>
-<li>[x] Simple to setup, easy to use &amp; efficient</li>
+<li>[x] Simple to set up, easy to use &amp; efficient</li>
 <li>[x] Supports any endpoint</li>
 <li>[x] Supports Multipath TCP configuration</li>
 <li>[x] Handles object decoding from data returned by the service</li>
@@ -226,18 +220,6 @@
 <li>Xcode 16.0+</li>
 <li>Swift 6.0+</li>
 </ul>
-<h2 id='what-is-new-in-5-1' class='heading'>What is new in 5.1</h2>
-
-<p>Atom 5.1 changes one behavior for every consumer and adds two pieces of API. No public API changes shape, so nothing you have written stops compiling.</p>
-
-<p><strong>Atom no longer inherits a response cache.</strong> Until 5.1 Atom never set the session&rsquo;s cache, so every consumer silently got whichever cache their <code><a href="Enums/SessionConfiguration.html">SessionConfiguration</a></code> happened to carry. <code>.ephemeral</code>, the default, carried a private cache of 512,000 bytes. <code>.default</code> carried <code>URLCache.shared</code>, the same instance as the rest of the host app. Atom 5.1 assigns the cache you supply, and <code>nil</code> when you supply none, so responses are not cached unless you ask for them to be. Read <a href="#response-caching">Response caching</a> for the new switches, and <a href="Migrations/002-v5.0-to-v5.1.md">the Atom 5.0 to 5.1 migration guide</a> if you want the old behavior back.</p>
-
-<p><strong><code>resume(decoding:)</code> returns the decoded model together with the response it came from.</strong> Purely additive. Reach for it when you need a response header, such as <code>Date</code> or <code>ETag</code>, as well as the model.</p>
-
-<p><strong><code><a href="Structs/DecodedResponse.html">DecodedResponse</a></code> is the type it returns</strong>, carrying <code>model</code> and <code>response</code>.</p>
-<h2 id='migrating-to-5-0' class='heading'>Migrating to 5.0</h2>
-
-<p>Atom 5.0 raises the deployment target to iOS 17 and reports being offline as its own <code><a href="Enums/AtomError.html">AtomError</a></code> case. Both are breaking changes. See <a href="Migrations/001-v4-to-v5.md">the Atom 4.x to 5.0 migration guide</a> for what changed and what to do about it.</p>
 <h2 id='installation' class='heading'>Installation</h2>
 <h3 id='swift-package-manager' class='heading'>Swift Package Manager</h3>
 
@@ -249,7 +231,7 @@
 
 <p><code>https://github.com/alaskaairlines/atom/</code></p>
 
-<p>At this point you can setup your project to either use a branch or tagged version of the package.</p>
+<p>At this point, you can configure your project to use either a branch or a tagged version of the package.</p>
 <h2 id='usage' class='heading'>Usage</h2>
 
 <p>Getting started is easy. First, create an instance of Atom.</p>
@@ -258,9 +240,9 @@
 
 <p>In the above example, the default configuration will be used. This configuration sets up URLSession to use an ephemeral session and ensures that the data returned by the service is available on the main thread when calling completion-based APIs.</p>
 
-<p>When using async/await APIs, Atom will return results on the same thread where <code>URLSession</code> returns data. You are empowered to use custom actors or apply the <code>@MainActor</code> attribute to a function or an entire type (e.g., <code>ViewModel</code>) to ensure operations run on the main thread.</p>
+<p>When using async/await APIs, Atom does not guarantee main-thread execution. Use actor isolation as appropriate, or apply the <code>@MainActor</code> attribute to a function or an entire type (e.g., <code>ViewModel</code>) when working with UI state.</p>
 
-<p>Any endpoint needs to conform and implement <code><a href="Protocols/Requestable.html">Requestable</a></code> protocol. The <code><a href="Protocols/Requestable.html">Requestable</a></code> protocol provides default implementation for all of its properties - except for the <code>func baseURL() throws(AtomError) -&gt; BaseURL</code>. See <a href="https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html">documentation</a> for more information.</p>
+<p>Every endpoint must conform to the <code><a href="Protocols/Requestable.html">Requestable</a></code> protocol. The protocol provides default implementations for its requirements, except for <code>func baseURL() throws(AtomError) -&gt; BaseURL</code>. See <a href="https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html">documentation</a> for more information.</p>
 <pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">Seatmap</span> <span class="p">{</span>
     <span class="kd">enum</span> <span class="kt">Endpoint</span><span class="p">:</span> <span class="kt">Requestable</span> <span class="p">{</span>
         <span class="k">case</span> <span class="n">refresh</span>
@@ -272,7 +254,7 @@
 <span class="p">}</span>
 </code></pre>
 
-<p>Atom offers a handful of methods with support for fully decoded model objects, raw data,  or status indicating success / failure of a request.</p>
+<p>Atom offers methods that return fully decoded models, raw data, or a status indicating the success or failure of a request.</p>
 <pre class="highlight swift"><code><span class="kd">typealias</span> <span class="kt">Endpoint</span> <span class="o">=</span> <span class="kt">Seatmap</span><span class="o">.</span><span class="kt">Endpoint</span>
 
 <span class="k">let</span> <span class="nv">seatmap</span> <span class="o">=</span> <span class="k">try</span> <span class="k">await</span> <span class="n">atom</span><span class="o">.</span><span class="nf">enqueue</span><span class="p">(</span><span class="kt">Endpoint</span><span class="o">.</span><span class="n">refresh</span><span class="p">)</span><span class="o">.</span><span class="nf">resume</span><span class="p">(</span><span class="nv">expecting</span><span class="p">:</span> <span class="kt">Seatmap</span><span class="o">.</span><span class="k">self</span><span class="p">)</span>
@@ -311,158 +293,82 @@
 <span class="p">}</span>
 </code></pre>
 
-<p>Requests are matched on their HTTP method and fully-resolved URL - including query items, but ignoring the <code>Authorization</code> header. De-duplication therefore behaves the same across every authentication method.</p>
+<p>Requests are matched on their HTTP method and fully-resolved URL - including query items, but ignoring the <code>Authorization</code> header. De-duplication therefore behaves the same across every authentication method. Disable it for endpoints where the same URL can return different responses based on authorization or other request headers.</p>
 <h3 id='response-caching' class='heading'>Response caching</h3>
 
-<p>Atom can answer a request from a stored response instead of calling the service. Two switches control that, and a response comes from storage only when both are on.</p>
+<p>Atom only serves a cached response when <strong>both</strong> of these are true:</p>
 
 <ol>
-<li><strong>Storage.</strong> You build a <code>URLCache</code> and hand it to the configuration. Atom assigns it to the session and does nothing else with it. Supply nothing and there is no caching at all.</li>
-<li><strong>Authority.</strong> Each endpoint declares whether it may be served from that cache. An endpoint that has not opted in always reaches the service, whatever headers the service returns.</li>
+<li>The app provides a <code>URLCache</code>.</li>
+<li>The endpoint opts into caching.</li>
 </ol>
 
-<p>The second switch is what makes the first one safe. With storage alone, installing a cache hands every endpoint the client serves to whatever the service decides to send, including headers added long after you shipped.</p>
-
-<p><strong>What Atom did before 5.1.</strong> Atom never set the session&rsquo;s cache, so the behavior came from whichever <code><a href="Enums/SessionConfiguration.html">SessionConfiguration</a></code> you picked, and nothing in the name said so:</p>
-
-<table><thead>
-<tr>
-<th><code><a href="Enums/SessionConfiguration.html">SessionConfiguration</a></code></th>
-<th>The cache it carried</th>
-</tr>
-</thead><tbody>
-<tr>
-<td><code>.ephemeral</code>, the default</td>
-<td>a private <code>URLCache</code> of 512,000 bytes in memory</td>
-</tr>
-<tr>
-<td><code>.default</code></td>
-<td><code>URLCache.shared</code>, the same instance as the rest of the host app</td>
-</tr>
-<tr>
-<td><code>.background</code></td>
-<td>none</td>
-</tr>
-</tbody></table>
-
-<p>Atom now assigns whatever you supply, and <code>nil</code> when you supply nothing. <code>nil</code> is not a partial opt out. It is the whole thing off, on every session configuration. See <a href="Migrations/002-v5.0-to-v5.1.md">the Atom 5.0 to 5.1 migration guide</a>.</p>
-<h4 id='supplying-a-cache' class='heading'>Supplying a cache</h4>
-<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">responseCache</span> <span class="o">=</span> <span class="kt">URLCache</span><span class="p">(</span><span class="nv">memoryCapacity</span><span class="p">:</span> <span class="mi">10_000_000</span><span class="p">,</span> <span class="nv">diskCapacity</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="nv">directory</span><span class="p">:</span> <span class="kc">nil</span><span class="p">)</span>
-
-<span class="k">let</span> <span class="nv">atom</span> <span class="o">=</span> <span class="kt">Atom</span><span class="p">(</span>
-    <span class="nv">serviceConfiguration</span><span class="p">:</span> <span class="kt">ServiceConfiguration</span><span class="p">(</span><span class="nv">cache</span><span class="p">:</span> <span class="n">responseCache</span><span class="p">)</span>
+<p>If either is missing, the request goes to the service.</p>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">responseCache</span> <span class="o">=</span> <span class="kt">URLCache</span><span class="p">(</span>
+    <span class="nv">memoryCapacity</span><span class="p">:</span> <span class="mi">10_000_000</span><span class="p">,</span>
+    <span class="nv">diskCapacity</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="nv">directory</span><span class="p">:</span> <span class="kc">nil</span>
 <span class="p">)</span>
+
+<span class="k">let</span> <span class="nv">configuration</span> <span class="o">=</span> <span class="kt">ServiceConfiguration</span><span class="p">(</span><span class="nv">cache</span><span class="p">:</span> <span class="n">responseCache</span><span class="p">)</span>
 </code></pre>
 
-<p>Hold on to that reference. Atom keeps no handle to the cache and offers no way to clear it, so clearing is a call on the object you built. The sign out obligation below depends on that, and it is the reason the parameter takes a <code>URLCache</code> rather than a description of one.</p>
-
-<p>Size it with room to spare. A single response larger than roughly a twentieth of <code>memoryCapacity</code> is not cached at all, so a 10,000,000 byte cache stores responses up to about 500,000 bytes and silently skips anything above that.</p>
-<h4 id='opting-an-endpoint-in' class='heading'>Opting an endpoint in</h4>
-
-<p>Nothing is served from the cache until an endpoint asks for it. Set <code>caching</code>:</p>
-<pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">Seatmap</span> <span class="p">{</span>
-    <span class="kd">enum</span> <span class="kt">Endpoint</span><span class="p">:</span> <span class="kt">Requestable</span> <span class="p">{</span>
-        <span class="k">case</span> <span class="n">refresh</span>
-
-        <span class="kd">func</span> <span class="nf">baseURL</span><span class="p">()</span> <span class="nf">throws</span><span class="p">(</span><span class="kt">AtomError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">BaseURL</span> <span class="p">{</span>
-            <span class="k">try</span> <span class="kt">BaseURL</span><span class="p">(</span><span class="nv">host</span><span class="p">:</span> <span class="s">"api.alaskaair.net"</span><span class="p">)</span>
-        <span class="p">}</span>
-
-        <span class="k">var</span> <span class="nv">caching</span><span class="p">:</span> <span class="kt">ResponseCaching</span> <span class="p">{</span> <span class="o">.</span><span class="n">whileCacheFresh</span> <span class="p">}</span>
-    <span class="p">}</span>
-<span class="p">}</span>
+<p>Then opt endpoints in individually:</p>
+<pre class="highlight swift"><code><span class="k">var</span> <span class="nv">caching</span><span class="p">:</span> <span class="kt">ResponseCaching</span> <span class="p">{</span> <span class="o">.</span><span class="n">whileCacheFresh</span> <span class="p">}</span>
 </code></pre>
 
-<p>There are three cases.</p>
+<p>There are three options:</p>
 
 <table><thead>
 <tr>
 <th>Case</th>
-<th>What it does</th>
-<th>Choose it when</th>
+<th>Behavior</th>
 </tr>
 </thead><tbody>
 <tr>
 <td><code>.disabled</code></td>
-<td>Always calls the service and never reads the cache. The default.</td>
-<td>you have not thought about this endpoint, or its data must never come from storage</td>
+<td>Always call the service. This is the default.</td>
 </tr>
 <tr>
 <td><code>.revalidatingWithService</code></td>
-<td>Always calls the service, asking whether the stored copy is still good. When the service answers <code>304 Not Modified</code>, the stored body is returned and no body crosses the network.</td>
-<td>staleness is unacceptable and failing when offline is acceptable</td>
+<td>Always call the service, but reuse the stored body when the service returns <code>304</code>.</td>
 </tr>
 <tr>
 <td><code>.whileCacheFresh</code></td>
-<td>Reads the stored copy for as long as the cache judges it fresh, and calls the service only once it does not.</td>
-<td>you know the service&rsquo;s freshness headers for this endpoint, and you want reads to work offline</td>
+<td>Use the cached response while the service says it is fresh.</td>
 </tr>
 </tbody></table>
+<h4 id='authenticated-services' class='heading'>Authenticated services</h4>
 
-<p><strong><code>.revalidatingWithService</code> fails offline exactly where <code>.disabled</code> already fails.</strong> With no network it throws rather than falling back to the copy sitting in the cache. Read beside <code>.whileCacheFresh</code> that looks like a drawback. Read beside the default it is not, because <code>.disabled</code> fails in the same two ways, on a refused connection and on a stalled one. <code>.revalidatingWithService</code> is the default with the body bytes removed when nothing changed. For an endpoint that must never show stale data, it is a straight improvement over not caching at all.</p>
-
-<p><strong>Why the default is <code>.disabled</code> when <code>allowsDeduplication</code> defaults to <code>true</code>.</strong> The two point the same direction even though they look opposite. Collapsing two identical calls that are in flight at the same moment cannot hand a caller stale data, so that one is safe on. A cache can, so this one is safe off. Both defaults land where somebody who has not thought about an endpoint cannot be surprised by it.</p>
-<h4 id='turning-it-off-without-shipping-a-build' class='heading'>Turning it off without shipping a build</h4>
-
-<p><code>caching</code> is a computed property on a type you own, and Atom reads it fresh on every call. Nothing is remembered between the endpoint and the request Atom builds from it, so the property can read a remote feature flag:</p>
-<pre class="highlight swift"><code><span class="k">var</span> <span class="nv">caching</span><span class="p">:</span> <span class="kt">ResponseCaching</span> <span class="p">{</span> <span class="kt">FeatureFlags</span><span class="o">.</span><span class="n">responseCachingEnabled</span> <span class="p">?</span> <span class="o">.</span><span class="nv">whileCacheFresh</span> <span class="p">:</span> <span class="o">.</span><span class="n">disabled</span> <span class="p">}</span>
+<p>Use a memory-only cache:</p>
+<pre class="highlight swift"><code><span class="nv">diskCapacity</span><span class="p">:</span> <span class="mi">0</span>
 </code></pre>
 
-<p>A flag flipped remotely takes effect on the next call, with no restart and no rebuilt client. Flipping it stops reads and does not evict anything, so the second step of an incident response is <code>responseCache.removeAllCachedResponses()</code>. The storage switch is not a lever here, because <code>cache:</code> is fixed when the client is built.</p>
-
-<p>The same property answers pull to refresh, which is the most likely way <code>.whileCacheFresh</code> reaches production and then gets reverted. A user initiated refresh is answered from the cache like any other call. The guest pulls down, the spinner turns, the same data comes back, and nothing reports that the service was never asked. Let the endpoint know why it is being called:</p>
-<pre class="highlight swift"><code><span class="kd">struct</span> <span class="kt">FlightStatusEndpoint</span><span class="p">:</span> <span class="kt">Requestable</span> <span class="p">{</span>
-    <span class="k">let</span> <span class="nv">id</span><span class="p">:</span> <span class="kt">String</span>
-    <span class="k">let</span> <span class="nv">isUserInitiated</span><span class="p">:</span> <span class="kt">Bool</span>
-
-    <span class="k">var</span> <span class="nv">caching</span><span class="p">:</span> <span class="kt">ResponseCaching</span> <span class="p">{</span>
-        <span class="n">isUserInitiated</span> <span class="p">?</span> <span class="o">.</span><span class="nv">disabled</span> <span class="p">:</span> <span class="o">.</span><span class="n">whileCacheFresh</span>
-    <span class="p">}</span>
-
-    <span class="kd">func</span> <span class="nf">baseURL</span><span class="p">()</span> <span class="nf">throws</span><span class="p">(</span><span class="kt">AtomError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">BaseURL</span> <span class="p">{</span>
-        <span class="k">try</span> <span class="kt">BaseURL</span><span class="p">(</span><span class="nv">host</span><span class="p">:</span> <span class="s">"api.alaskaair.net"</span><span class="p">)</span>
-    <span class="p">}</span>
-<span class="p">}</span>
-</code></pre>
-
-<p>The forced call also refreshes the stored copy, so the next background read starts from the new response rather than the old one. <code>.revalidatingWithService</code> needs none of this, since every call under it already reaches the service.</p>
-<h4 id='memory-disk-and-signing-out' class='heading'>Memory, disk, and signing out</h4>
-
-<p><strong><code>URLCache</code> does not vary on the <code>Authorization</code> header, and no configuration changes that.</strong> Two calls to one URL with two different bearer tokens produce one call to the service, and the second caller receives the first caller&rsquo;s body. Atom cannot fix this from where it stands.</p>
-
-<p><strong>Clearing the cache when a guest signs out is your obligation, not Atom&rsquo;s.</strong> Atom will not reach into an object the app owns:</p>
+<p><code>URLCache</code> does not safely separate responses by <code>Authorization</code> on its own, so clear the cache when the guest signs out:</p>
 <pre class="highlight swift"><code><span class="n">responseCache</span><span class="o">.</span><span class="nf">removeAllCachedResponses</span><span class="p">()</span>
 </code></pre>
 
-<p>Clearing is best effort rather than a guarantee. <code>URLCache</code> has no concept of a reserved entry and there is an acknowledged race in the API, so it cannot be made airtight from outside. Where the service can help, <code>Vary: Authorization</code> on the response is the stronger fix, because it stops the two callers sharing an entry in the first place while still allowing the response to be cached.</p>
+<p>If the app has its own persistent store, clear that too.</p>
+<h4 id='pull-to-refresh' class='heading'>Pull to refresh</h4>
 
-<p><strong>For an authenticated service, use a memory only cache.</strong> Pass <code>diskCapacity: 0</code>. A memory only cache writes nothing to disk and does not survive the process, so a missed <code>removeAllCachedResponses()</code> leaks for one run of the app rather than until somebody deletes it. That matters more than it first looks, for the reason in the next section.</p>
+<p>Be careful with <code>.whileCacheFresh</code>.</p>
 
-<p>If your app also keeps a store of its own holding the same responses, that is a second copy of the same guest data, on disk by default, surviving the app kill that empties a memory only <code>URLCache</code>. Sign out has to clear both. Atom owns neither.</p>
-<h4 id='what-this-does-not-protect-you-from' class='heading'>What this does not protect you from</h4>
+<p>A user can pull to refresh and still get the cached response without the service being called.</p>
 
-<p>Three things stay true once an endpoint is opted in.</p>
+<p>For a forced refresh, use <code>.disabled</code> for that request or use <code>.revalidatingWithService</code> when every refresh must reach the service.</p>
+<h4 id='app-managed-freshness' class='heading'>App-managed freshness</h4>
 
-<p><strong>Duration under <code>.whileCacheFresh</code> is the service&rsquo;s call, not yours.</strong> If the service sends <code>max-age=86400</code> where you assumed sixty seconds, you get a day. If it sends no freshness headers at all but does send <code>Last-Modified</code>, the cache invents a window of roughly a tenth of the document&rsquo;s age, which for an old document is a long time. That is why the case is picked per endpoint, with the service&rsquo;s headers in hand, and why <code>.revalidatingWithService</code> exists.</p>
+<p>If the app already persists data and decides when it is stale, avoid <code>.whileCacheFresh</code>.</p>
 
-<p><strong>A caller cannot tell a response from the cache apart from a response from the service.</strong> The status code, the headers and the errors are the same either way. On an opted in endpoint, stale data in the app and stale data at the service look identical from the call site.</p>
+<p>The two freshness policies stack:</p>
+<pre class="highlight plaintext"><code>app refresh interval + HTTP cache freshness
+</code></pre>
 
-<p><strong>Opting an endpoint out stops it being read from the cache. It does not stop it being written there.</strong> <code>.disabled</code> is a bypass on the read path rather than a barrier on the write path. Every response the client fetches is stored if the service made it cacheable, whatever the endpoint declared. Three things follow:</p>
+<p>That can make displayed data older than the app intended.</p>
 
-<ol>
-<li>The sign out obligation above covers the whole cache, not only the endpoints you opted in.</li>
-<li>Memory only is the standing advice for any authenticated service rather than a nicety. It is the only thing keeping an unserved stored response off the disk.</li>
-<li><strong>Supplying a cache and opting nothing in is worse than supplying no cache at all.</strong> It stores and it serves nothing. &ldquo;Install it now and opt endpoints in later&rdquo; is the natural reading of a two switch design, and it is the wrong move.</li>
-</ol>
-<h4 id='if-your-app-keeps-its-own-store' class='heading'>If your app keeps its own store</h4>
+<p>Use <code>.revalidatingWithService</code> when the app needs its own maximum-age rule to hold.</p>
 
-<p>An app that persists responses itself, and refreshes them on its own schedule, has a second cache on the far side of Atom from <code>URLCache</code>. The two do not choose between each other. They add. Only your code can start a call, and <code>URLCache</code> can only answer a call that was started, so the worst case age of what a guest sees is your refresh interval plus the service&rsquo;s freshness window.</p>
-
-<p><strong>So an app that promises a hard maximum age must not opt its endpoints in to <code>.whileCacheFresh</code>.</strong> The staleness check fires on time, the call goes out on time, the stored copy is still inside the service&rsquo;s <code>max-age</code>, and the cache answers without reaching the service. Every step behaves correctly and the bound is gone, with nothing at the call site revealing it. Use <code>.revalidatingWithService</code> where the bound has to hold, because every call under it reaches the service.</p>
-
-<p>It also gets quietly worse the more the service cooperates. The day a service starts sending <code>max-age</code>, or starts sending a <code>Last-Modified</code>, the bound widens in response to a change nobody in your app made or saw.</p>
-
-<p><code>cache: nil</code> is a legitimate and often correct answer for such an app. It has the least to gain from a second cache and the same amount to lose.</p>
+<p>For apps that already own persistence and freshness, <code>cache: nil</code> is often the simplest and safest choice.</p>
 <h3 id='plugins' class='heading'>Plugins</h3>
 
 <p>A plugin wraps request execution. It receives the request and a <code>next</code> handler, and may inspect or replace the request, refuse it outright, or reclassify whatever comes back. Plugins run in the order they are listed, the first one outermost, and they run outside de-duplication and authorization, so a plugin that refuses a request never wakes a token refresh.</p>
@@ -496,7 +402,7 @@
 <p>The default monitor is <code><a href="Actors/PathMonitor.html">PathMonitor</a></code>, built on <code>NWPathMonitor</code>. It starts on the first request rather than at initialization. If your app already owns a monitor, conform it to <code><a href="Protocols/ConnectivityMonitoring.html">ConnectivityMonitoring</a></code> and pass it in, so the process does not run two:</p>
 <pre class="highlight swift"><code><span class="kt">ConnectivityPlugin</span><span class="p">(</span><span class="nv">monitor</span><span class="p">:</span> <span class="kt">AppNetworkMonitor</span><span class="p">())</span>
 </code></pre>
-<h4 id='writing-your-own' class='heading'>Writing your own</h4>
+<h4 id='writing-a-custom-plugin' class='heading'>Writing a custom plugin</h4>
 
 <p>Conform to <code><a href="Protocols/AtomPlugin.html">AtomPlugin</a></code> and implement one function:</p>
 <pre class="highlight swift"><code><span class="kd">struct</span> <span class="kt">LoggingPlugin</span><span class="p">:</span> <span class="kt">AtomPlugin</span> <span class="p">{</span>
@@ -532,7 +438,7 @@
 <p>Atom can be configured to apply authorization headers on behalf of the client. It supports both <code>Basic</code> and <code>Bearer</code> authentication methods. When properly configured, Atom will automatically refresh tokens for the client if it determines that the access token has expired.</p>
 
 <p>However, if the token refresh attempt fails, all subsequent network calls will fail.</p>
-<h3 id='basic' class='heading'>Basic</h3>
+<h4 id='basic-authentication' class='heading'>Basic authentication</h4>
 
 <p>You can configure Atom to apply <code>Basic</code> authorization header like this:</p>
 <pre class="highlight swift"><code><span class="k">let</span> <span class="nv">atom</span><span class="p">:</span> <span class="kt">Atom</span> <span class="o">=</span> <span class="p">{</span>
@@ -578,9 +484,9 @@
 </code></pre>
 
 <p>Once configured, Atom will combine username and password into a single string <code>username:password</code>, encode the result using base 64 encoding algorithm and apply it to a request as a <code>Authorization: Basic TGlmZSBoYXMgYSBtZWFuaW5nLg==</code> header key-value.</p>
-<h3 id='bearer' class='heading'>Bearer</h3>
+<h4 id='bearer-authentication' class='heading'>Bearer authentication</h4>
 
-<p>You can configure Atom to apply <code>Bearer</code> authorization header. Here is an example:</p>
+<p>You can configure Atom to apply a <code>Bearer</code> authorization header. Here is an example:</p>
 <pre class="highlight swift"><code><span class="kd">final</span> <span class="kd">class</span> <span class="kt">TokenManager</span><span class="p">:</span> <span class="kt">TokenCredentialWritable</span> <span class="p">{</span>
     <span class="k">var</span> <span class="nv">tokenCredential</span><span class="p">:</span> <span class="kt">TokenCredential</span> <span class="p">{</span>
         <span class="c1">// Read values from the keychain.</span>
@@ -615,7 +521,7 @@
 
 <p><strong>NOTE:</strong> Please ensure that any type conforming to <code><a href="Protocols/TokenCredentialWritable.html">TokenCredentialWritable</a></code> writes and reads keychain values in a thread-safe manner. The successful token refresh depends on being able to read the new token credential value after it has been saved to the keychain following a refresh.</p>
 
-<p>Also, Atom will only decode token credential from a JSON objecting returned in this form:</p>
+<p>Also, Atom will only decode token credential from a JSON object returned in this form:</p>
 <pre class="highlight json"><code><span class="p">{</span><span class="w">
     </span><span class="nl">"access_token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2YotnFZFEjr1zCsicMWpAA"</span><span class="p">,</span><span class="w">
     </span><span class="nl">"expires_in"</span><span class="p">:</span><span class="w"> </span><span class="mi">3600</span><span class="p">,</span><span class="w">
@@ -627,7 +533,7 @@
 
 <p><strong>NOTE:</strong> In a high-throughput scenario where the client enqueues a large number of network calls, it’s best practice to adjust the token’s expiration time to account for the service timeout. If your <code><a href="Structs/ServiceTimeout.html">ServiceTimeout</a></code> is set to the default of 30 seconds, configure <code><a href="Protocols/TokenCredentialWritable.html">TokenCredentialWritable</a></code> to subtract those 30 seconds from the token’s expiration time. This ensures every enqueued call has at least 30 seconds to complete before the token expires.</p>
 
-<p>For more information and Atom usage example, please see <a href="https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html">documentation</a> and the provided Example application.</p>
+<p>For more information and an Atom usage example, please see <a href="https://htmlpreview.github.io/?https://github.com/AlaskaAirlines/atom/blob/master/Documentation/index.html">documentation</a> and the provided Example application.</p>
 <h2 id='communication' class='heading'>Communication</h2>
 
 <ul>
@@ -644,7 +550,7 @@
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-10-05)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-09)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>
