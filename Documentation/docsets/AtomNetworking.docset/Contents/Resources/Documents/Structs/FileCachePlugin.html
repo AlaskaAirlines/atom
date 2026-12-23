@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>FileCachePlugin Structure Reference</title>
+    <link rel="stylesheet" type="text/css" href="../css/jazzy.css" />
+    <link rel="stylesheet" type="text/css" href="../css/highlight.css" />
+    <meta charset='utf-8'>
+    <script src="../js/jquery.min.js" defer></script>
+    <script src="../js/jazzy.js" defer></script>
+    
+    <script src="../js/lunr.min.js" defer></script>
+    <script src="../js/typeahead.jquery.js" defer></script>
+    <script src="../js/jazzy.search.js" defer></script>
+  </head>
+  <body>
+    <a name="//apple_ref/swift/Struct/FileCachePlugin" class="dashAnchor"></a>
+    <a title="FileCachePlugin Structure Reference"></a>
+    <header>
+      <div class="content-wrapper">
+        <p><a href="../index.html">AtomNetworking Docs</a> (100% documented)</p>
+        <div class="header-right">
+          <form role="search" action="../search.json">
+            <input type="text" placeholder="Search documentation" data-typeahead>
+          </form>
+        </div>
+      </div>
+    </header>
+    <div class="content-wrapper">
+      <p id="breadcrumbs">
+        <a href="../index.html">AtomNetworking</a>
+        <img id="carat" src="../img/carat.png" alt=""/>
+        <a href="../Structs.html">Structures</a>
+        <img id="carat" src="../img/carat.png" alt=""/>
+        FileCachePlugin Structure Reference
+      </p>
+    </div>
+    <div class="content-wrapper">
+      <nav class="sidebar">
+        <ul class="nav-groups">
+          <li class="nav-group-name">
+            <a href="../Actors.html">Actors</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Actors/PathMonitor.html">PathMonitor</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Classes.html">Classes</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Classes/Service.html">Service</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Enums.html">Enumerations</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Enums/AtomError.html">AtomError</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/AuthenticationMethod.html">AuthenticationMethod</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/BaseURLScheme.html">BaseURLScheme</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/FileCaching.html">FileCaching</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/GrantType.html">GrantType</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/HTTPMethod.html">HTTPMethod</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/RequestableError.html">RequestableError</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/ResponseCaching.html">ResponseCaching</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Enums/SessionConfiguration.html">SessionConfiguration</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Extensions.html">Extensions</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Extensions/Array.html">Array</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Extensions.html#/s:10Foundation4DataV">Data</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Extensions/URLResponse.html">URLResponse</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Protocols.html">Protocols</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Protocols/AtomPlugin.html">AtomPlugin</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/BasicCredentialConvertible.html">BasicCredentialConvertible</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/ClientCredentialConvertible.html">ClientCredentialConvertible</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/ConnectivityMonitoring.html">ConnectivityMonitoring</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols.html#/s:14AtomNetworking5ModelP">Model</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/Requestable.html">Requestable</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/RequestableItem.html">RequestableItem</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Protocols/TokenCredentialWritable.html">TokenCredentialWritable</a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-group-name">
+            <a href="../Structs.html">Structures</a>
+            <ul class="nav-group-tasks">
+              <li class="nav-group-task">
+                <a href="../Structs/Atom.html">Atom</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/AtomDownload.html">AtomDownload</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/AtomResponse.html">AtomResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/AuthorizationEndpoint.html">AuthorizationEndpoint</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/BaseURL.html">BaseURL</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/BasicCredential.html">BasicCredential</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ClientCredential.html">ClientCredential</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ConnectivityError.html">ConnectivityError</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ConnectivityError/Reason.html">– Reason</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ConnectivityPlugin.html">ConnectivityPlugin</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ConnectivitySnapshot.html">ConnectivitySnapshot</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ConnectivitySnapshot/Status.html">– Status</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ConnectivitySnapshot/Interface.html">– Interface</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/DecodedResponse.html">DecodedResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/DownloadNextHandler.html">DownloadNextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/FileCachePlugin.html">FileCachePlugin</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/HeaderItem.html">HeaderItem</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/NextHandler.html">NextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/QueryItem.html">QueryItem</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ServiceConfiguration.html">ServiceConfiguration</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/ServiceTimeout.html">ServiceTimeout</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/TokenCredential.html">TokenCredential</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/URLPath.html">URLPath</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <article class="main-content">
+        <section>
+          <section class="section">
+            <h1>FileCachePlugin</h1>
+              <div class="declaration">
+                <div class="language">
+                  
+                  <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">struct</span> <span class="kt">FileCachePlugin</span> <span class="p">:</span> <span class="kt"><a href="../Protocols/AtomPlugin.html">AtomPlugin</a></span></code></pre>
+
+                </div>
+              </div>
+            <p>A plugin that caches downloaded files on disk.</p>
+
+<p>The caching policy is specified by <code><a href="../Protocols/Requestable.html#/s:14AtomNetworking11RequestableP11fileCachingAA04FileE0Ovp">Requestable.fileCaching</a></code>. Shared files remain
+available across user sessions. User-specific files are removed when the current
+user session ends.</p>
+
+<p>Cached files are available until they expire, are removed or the cache exceeds
+its configured capacity. Expiration is determined by <code>expiresAfter</code> and is
+independent of the caching policy provided by the service.</p>
+<h2 id='usage' class='heading'>Usage</h2>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">fileCache</span> <span class="o">=</span> <span class="kt">FileCachePlugin</span><span class="p">()</span>
+<span class="k">let</span> <span class="nv">configuration</span> <span class="o">=</span> <span class="kt">ServiceConfiguration</span><span class="p">(</span><span class="nv">plugins</span><span class="p">:</span> <span class="p">[</span><span class="n">fileCache</span><span class="p">,</span> <span class="kt">ConnectivityPlugin</span><span class="p">()])</span>
+</code></pre>
+<h2 id='caching' class='heading'>Caching</h2>
+
+<p>Only <code>GET</code> requests with <code>fileCaching</code> set to <code>.shared</code> or <code>.user</code> are eligible
+for caching.</p>
+
+<p>Cached files are identified by the request URL and HTTP headers. <code>Authorization</code>,
+<code>Proxy-Authorization</code> and <code>Cookie</code> headers are not included, so a cached file
+remains available when an access token is refreshed. A cached file is returned
+before the request is authorized.</p>
+
+<p>Automatic cookie handling is disabled for shared files that do not require
+authorization.</p>
+
+<p>Only files downloaded with an HTTP status code of <code>200</code> are cached. Files that
+exceed the configured capacity or include <code>Cache-Control: no-store</code> in the
+response are excluded.</p>
+<h2 id='user-sessions' class='heading'>User Sessions</h2>
+
+<p>User-specific files are cached only during a user session. Shared files do not
+require one. Begin a user session when a user signs in or when a signed-in user is
+restored at launch, and end it when the user signs out.</p>
+<pre class="highlight swift"><code><span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">beginUserSession</span><span class="p">(</span><span class="nv">identifier</span><span class="p">:</span> <span class="n">identifier</span><span class="p">)</span>
+
+<span class="k">try</span> <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">endUserSession</span><span class="p">()</span>
+</code></pre>
+
+<p>Create a new identifier each time a user signs in and save it with the user&rsquo;s
+credentials. Use the same identifier after an access token is refreshed or the
+application is launched again.</p>
+
+<p>Files downloaded during a user session with <code>fileCaching</code> set to <code>.disabled</code> or
+<code>.user</code> are removed when the session ends. Downloads of these files that are still
+in progress fail.</p>
+<h2 id='plugin-order' class='heading'>Plugin Order</h2>
+
+<p>Add <code>FileCachePlugin</code> before <code><a href="../Structs/ConnectivityPlugin.html">ConnectivityPlugin</a></code> to allow cached files to be
+retrieved when the device is offline. Plugins that modify the request URL or
+HTTP headers should be registered before <code>FileCachePlugin</code>.</p>
+
+<p>Use a single <code>FileCachePlugin</code> instance per cache directory. If Atom is configured
+with more than one instance, only the first one caches user-specific files.</p>
+
+          </section>
+          <section class="section task-group-section">
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Static%20Properties"></a>
+                <a name="//apple_ref/swift/Section/Static Properties" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Static%20Properties"></a>
+                  <h3 class="section-name"><span>Static Properties</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV15defaultCapacitySivpZ"></a>
+                    <a name="//apple_ref/swift/Variable/defaultCapacity" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV15defaultCapacitySivpZ">defaultCapacity</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The default cache capacity of 100 MB, in bytes.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">static</span> <span class="k">let</span> <span class="nv">defaultCapacity</span><span class="p">:</span> <span class="kt">Int</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV17defaultExpirationSdvpZ"></a>
+                    <a name="//apple_ref/swift/Variable/defaultExpiration" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV17defaultExpirationSdvpZ">defaultExpiration</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The default expiration interval of seven days, in seconds.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">static</span> <span class="k">let</span> <span class="nv">defaultExpiration</span><span class="p">:</span> <span class="kt">TimeInterval</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Computed%20Properties"></a>
+                <a name="//apple_ref/swift/Section/Computed Properties" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Computed%20Properties"></a>
+                  <h3 class="section-name"><span>Computed Properties</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV16currentByteCountSivp"></a>
+                    <a name="//apple_ref/swift/Property/currentByteCount" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV16currentByteCountSivp">currentByteCount</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Returns the total size of the cached files, in bytes.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="k">var</span> <span class="nv">currentByteCount</span><span class="p">:</span> <span class="kt">Int</span> <span class="p">{</span> <span class="k">get</span> <span class="k">async</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Lifecycle"></a>
+                <a name="//apple_ref/swift/Section/Lifecycle" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Lifecycle"></a>
+                  <h3 class="section-name"><span>Lifecycle</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV8capacity12expiresAfter9directoryACSi_Sd10Foundation3URLVSgtcfc"></a>
+                    <a name="//apple_ref/swift/Method/init(capacity:expiresAfter:directory:)" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV8capacity12expiresAfter9directoryACSi_Sd10Foundation3URLVSgtcfc">init(capacity:<wbr>expiresAfter:<wbr>directory:<wbr>)</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Creates a <code>FileCachePlugin</code> given the provided parameter(s).</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="nf">init</span><span class="p">(</span><span class="nv">capacity</span><span class="p">:</span> <span class="kt">Int</span> <span class="o">=</span> <span class="kt">FileCachePlugin</span><span class="o">.</span><span class="n"><a href="../Structs/FileCachePlugin.html#/s:14AtomNetworking15FileCachePluginV15defaultCapacitySivpZ">defaultCapacity</a></span><span class="p">,</span> <span class="nv">expiresAfter</span><span class="p">:</span> <span class="kt">TimeInterval</span> <span class="o">=</span> <span class="kt">FileCachePlugin</span><span class="o">.</span><span class="n"><a href="../Structs/FileCachePlugin.html#/s:14AtomNetworking15FileCachePluginV17defaultExpirationSdvpZ">defaultExpiration</a></span><span class="p">,</span> <span class="nv">directory</span><span class="p">:</span> <span class="kt">URL</span><span class="p">?</span> <span class="o">=</span> <span class="kc">nil</span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>capacity</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The maximum size of the cache, in bytes. When exceeded, the least recently used files are removed to reduce the cache to approximately
+          90% of its capacity. Zero or less disables storage.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>expiresAfter</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The amount of time a cached file remains valid, in seconds. Zero or less disables storage.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>directory</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The directory reserved for cached files. Defaults to a directory within the application&rsquo;s caches directory.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/Functions"></a>
+                <a name="//apple_ref/swift/Section/Functions" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/Functions"></a>
+                  <h3 class="section-name"><span>Functions</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV16beginUserSession10identifiery10Foundation4UUIDV_tYaF"></a>
+                    <a name="//apple_ref/swift/Method/beginUserSession(identifier:)" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV16beginUserSession10identifiery10Foundation4UUIDV_tYaF">beginUserSession(identifier:<wbr>)</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Associates user-specific cached files with the current authenticated session.</p>
+
+<p>Call this method after the user&rsquo;s credentials are available and before requesting
+user-specific files. Files cached earlier with the same identifier become available
+again. The files of any other user session are removed.</p>
+
+<p>Calling this method with the identifier of the current user session has no effect.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">beginUserSession</span><span class="p">(</span><span class="nv">identifier</span><span class="p">:</span> <span class="kt">UUID</span><span class="p">)</span> <span class="k">async</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>identifier</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The identifier associated with the current user session.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV8download_4nextAA0A8DownloadVAA11Requestable_p_AA0H11NextHandlerVtYaAA0A5ErrorOYKF"></a>
+                    <a name="//apple_ref/swift/Method/download(_:next:)" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV8download_4nextAA0A8DownloadVAA11Requestable_p_AA0H11NextHandlerVtYaAA0A5ErrorOYKF">download(_:<wbr>next:<wbr>)</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Returns a cached file if one is available and has not expired.</p>
+
+<p>Otherwise, the download is forwarded to the next handler and a copy of
+the downloaded file is cached if eligible.</p>
+<div class="aside aside-throws">
+    <p class="aside-title">Throws</p>
+    <p>An <code><a href="../Enums/AtomError.html">AtomError</a></code> if the download fails.</p>
+
+</div>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">download</span><span class="p">(</span><span class="n">_</span> <span class="nv">requestable</span><span class="p">:</span> <span class="n">any</span> <span class="kt"><a href="../Protocols/Requestable.html">Requestable</a></span><span class="p">,</span> <span class="nv">next</span><span class="p">:</span> <span class="kt"><a href="../Structs/DownloadNextHandler.html">DownloadNextHandler</a></span><span class="p">)</span> <span class="k">async</span> <span class="nf">throws</span><span class="p">(</span><span class="kt"><a href="../Enums/AtomError.html">AtomError</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt"><a href="../Structs/AtomDownload.html">AtomDownload</a></span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>requestable</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The download request to handle.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>next</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The handler used to continue processing the download.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <div>
+                        <h4>Return Value</h4>
+                        <p>An <code><a href="../Structs/AtomDownload.html">AtomDownload</a></code> instance.</p>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV14endUserSessionyyYaAA0A5ErrorOYKF"></a>
+                    <a name="//apple_ref/swift/Method/endUserSession()" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV14endUserSessionyyYaAA0A5ErrorOYKF">endUserSession()</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Ends the current user session and removes its cached files.</p>
+
+<p>Files previously returned to callers during the session are also removed. Downloads in
+progress and requests waiting for the user&rsquo;s access token to refresh fail. Shared files
+are not affected.</p>
+
+<p>Call this method when the user signs out, after removing the user&rsquo;s credentials, or
+when the application is launched without a signed-in user. Do not use the same identifier again.</p>
+
+<p>If an error is thrown, the user session has ended and its cached files are no longer
+available. Call this method again to remove the remaining files.</p>
+<div class="aside aside-throws">
+    <p class="aside-title">Throws</p>
+    An <code><a href="../Enums/AtomError.html">AtomError</a></code> if a file cannot be removed.
+
+</div>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">endUserSession</span><span class="p">()</span> <span class="k">async</span> <span class="nf">throws</span><span class="p">(</span><span class="kt"><a href="../Enums/AtomError.html">AtomError</a></span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV6remove3foryAA11Requestable_p_tYaAA0A5ErrorOYKF"></a>
+                    <a name="//apple_ref/swift/Method/remove(for:)" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV6remove3foryAA11Requestable_p_tYaAA0A5ErrorOYKF">remove(for:<wbr>)</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Removes the cached file associated with the provided request.</p>
+
+<p>Only the file cached with the same <code><a href="../Protocols/Requestable.html#/s:14AtomNetworking11RequestableP11fileCachingAA04FileE0Ovp">Requestable.fileCaching</a></code> policy is removed.
+User-specific files are removed for the current user session.</p>
+
+<p>Removing a cached file does not cancel an existing download or affect files
+previously returned to callers. A download that started before removal will
+not be cached when it completes.</p>
+<div class="aside aside-throws">
+    <p class="aside-title">Throws</p>
+    <p>An <code><a href="../Enums/AtomError.html">AtomError</a></code> if the request cannot be created.</p>
+
+</div>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">remove</span><span class="p">(</span><span class="k">for</span> <span class="nv">requestable</span><span class="p">:</span> <span class="n">any</span> <span class="kt"><a href="../Protocols/Requestable.html">Requestable</a></span><span class="p">)</span> <span class="k">async</span> <span class="nf">throws</span><span class="p">(</span><span class="kt"><a href="../Enums/AtomError.html">AtomError</a></span><span class="p">)</span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>requestable</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The request associated with the cached file.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV9removeAllyyYaF"></a>
+                    <a name="//apple_ref/swift/Method/removeAll()" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV9removeAllyyYaF">removeAll()</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Removes all cached files, including the files of the current user session.</p>
+
+<p>Clearing the cache does not end the user session, cancel existing downloads or
+affect files previously returned to callers. Downloads that started before the
+cache was cleared will not be cached when they complete.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">removeAll</span><span class="p">()</span> <span class="k">async</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV4send_4nextAA0A8ResponseVAA11Requestable_p_AA11NextHandlerVtYaAA0A5ErrorOYKF"></a>
+                    <a name="//apple_ref/swift/Method/send(_:next:)" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV4send_4nextAA0A8ResponseVAA11Requestable_p_AA11NextHandlerVtYaAA0A5ErrorOYKF">send(_:<wbr>next:<wbr>)</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Forwards the request to the next handler without caching its response.</p>
+<div class="aside aside-throws">
+    <p class="aside-title">Throws</p>
+    <p>An <code><a href="../Enums/AtomError.html">AtomError</a></code> if the request fails.</p>
+
+</div>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">send</span><span class="p">(</span><span class="n">_</span> <span class="nv">requestable</span><span class="p">:</span> <span class="n">any</span> <span class="kt"><a href="../Protocols/Requestable.html">Requestable</a></span><span class="p">,</span> <span class="nv">next</span><span class="p">:</span> <span class="kt"><a href="../Structs/NextHandler.html">NextHandler</a></span><span class="p">)</span> <span class="k">async</span> <span class="nf">throws</span><span class="p">(</span><span class="kt"><a href="../Enums/AtomError.html">AtomError</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt"><a href="../Structs/AtomResponse.html">AtomResponse</a></span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>requestable</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The request to handle.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>next</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The handler used to continue processing the request.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <div>
+                        <h4>Return Value</h4>
+                        <p>An <code><a href="../Structs/AtomResponse.html">AtomResponse</a></code> instance.</p>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </section>
+        </section>
+        <section id="footer">
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-23)</p>
+          <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
+        </section>
+      </article>
+    </div>
+  </body>
+</html>

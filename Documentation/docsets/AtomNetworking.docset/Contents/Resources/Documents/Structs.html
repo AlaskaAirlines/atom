@@ -64,6 +64,9 @@
                 <a href="Enums/BaseURLScheme.html">BaseURLScheme</a>
               </li>
               <li class="nav-group-task">
+                <a href="Enums/FileCaching.html">FileCaching</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="Enums/GrantType.html">GrantType</a>
               </li>
               <li class="nav-group-task">
@@ -130,6 +133,9 @@
                 <a href="Structs/Atom.html">Atom</a>
               </li>
               <li class="nav-group-task">
+                <a href="Structs/AtomDownload.html">AtomDownload</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="Structs/AtomResponse.html">AtomResponse</a>
               </li>
               <li class="nav-group-task">
@@ -164,6 +170,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="Structs/DecodedResponse.html">DecodedResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Structs/DownloadNextHandler.html">DownloadNextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Structs/FileCachePlugin.html">FileCachePlugin</a>
               </li>
               <li class="nav-group-task">
                 <a href="Structs/HeaderItem.html">HeaderItem</a>
@@ -282,6 +294,47 @@ Atom made.</p>
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">struct</span> <span class="kt">ConnectivityError</span> <span class="p">:</span> <span class="kt">Error</span><span class="p">,</span> <span class="kt">Sendable</span></code></pre>
 <pre class="highlight swift"><code><span class="kd">extension</span> <span class="kt">ConnectivityError</span><span class="p">:</span> <span class="kt">CustomStringConvertible</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/AtomDownload"></a>
+                <a name="//apple_ref/swift/Section/AtomDownload" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/AtomDownload"></a>
+                  <h3 class="section-name"><span>AtomDownload</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking0A8DownloadV"></a>
+                    <a name="//apple_ref/swift/Struct/AtomDownload" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking0A8DownloadV">AtomDownload</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>A type representing a completed file download.</p>
+
+                        <a href="Structs/AtomDownload.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">struct</span> <span class="kt">AtomDownload</span> <span class="p">:</span> <span class="kt">Sendable</span></code></pre>
 
                         </div>
                       </div>
@@ -701,15 +754,10 @@ Wi-Fi and cellular briefly reports exactly that. Knowing it has <em>stayed</em> 
                     <section class="section">
                       <div class="pointer"></div>
                       <div class="abstract">
-                        <p>The handler a plugin calls to hand a request to the rest of the pipeline.</p>
+                        <p>A handler used by a plugin to continue processing a request.</p>
 
-<p>Calling this runs every remaining plugin, then de-duplication, authorization, and finally the transport. A
-plugin that returns without calling it has short circuited the request.</p>
-
-<p>This is a type rather than a closure alias on purpose. Typed throws in a <em>function type</em> requires iOS 18
-runtime support, and the library targets iOS 17. Wrapping an untyped closure and restoring the typed
-error at the call boundary keeps <code>throws(AtomError)</code> on the API without raising the deployment target, the
-same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation</code> already use.</p>
+<p>Calling the handler passes the request to the next plugin or, if there
+are no remaining plugins, to Atom for execution.</p>
 
                         <a href="Structs/NextHandler.html" class="slightly-smaller">See more</a>
                       </div>
@@ -718,6 +766,50 @@ same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation<
                         <div class="language">
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">struct</span> <span class="kt">NextHandler</span> <span class="p">:</span> <span class="kt">Sendable</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/DownloadNextHandler"></a>
+                <a name="//apple_ref/swift/Section/DownloadNextHandler" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/DownloadNextHandler"></a>
+                  <h3 class="section-name"><span>DownloadNextHandler</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking19DownloadNextHandlerV"></a>
+                    <a name="//apple_ref/swift/Struct/DownloadNextHandler" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking19DownloadNextHandlerV">DownloadNextHandler</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>A handler used by a plugin to continue processing a file download.</p>
+
+<p>Calling the handler passes the request to the next plugin or, if there
+are no remaining plugins, to Atom for execution.</p>
+
+                        <a href="Structs/DownloadNextHandler.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">struct</span> <span class="kt">DownloadNextHandler</span> <span class="p">:</span> <span class="kt">Sendable</span></code></pre>
 
                         </div>
                       </div>
@@ -791,10 +883,104 @@ just switching connections. So we wait until the network has been unavailable fo
                 </li>
               </ul>
             </div>
+            <div class="task-group">
+              <div class="task-name-container">
+                <a name="/FileCachePlugin"></a>
+                <a name="//apple_ref/swift/Section/FileCachePlugin" class="dashAnchor"></a>
+                <div class="section-name-container">
+                  <a class="section-name-link" href="#/FileCachePlugin"></a>
+                  <h3 class="section-name"><span>FileCachePlugin</span>
+</h3>
+                </div>
+              </div>
+              <ul>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking15FileCachePluginV"></a>
+                    <a name="//apple_ref/swift/Struct/FileCachePlugin" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking15FileCachePluginV">FileCachePlugin</a>
+                    </code>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>A plugin that caches downloaded files on disk.</p>
+
+<p>The caching policy is specified by <code><a href="Protocols/Requestable.html#/s:14AtomNetworking11RequestableP11fileCachingAA04FileE0Ovp">Requestable.fileCaching</a></code>. Shared files remain
+available across user sessions. User-specific files are removed when the current
+user session ends.</p>
+
+<p>Cached files are available until they expire, are removed or the cache exceeds
+its configured capacity. Expiration is determined by <code>expiresAfter</code> and is
+independent of the caching policy provided by the service.</p>
+<h2 id='usage' class='heading'>Usage</h2>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">fileCache</span> <span class="o">=</span> <span class="kt">FileCachePlugin</span><span class="p">()</span>
+<span class="k">let</span> <span class="nv">configuration</span> <span class="o">=</span> <span class="kt">ServiceConfiguration</span><span class="p">(</span><span class="nv">plugins</span><span class="p">:</span> <span class="p">[</span><span class="n">fileCache</span><span class="p">,</span> <span class="kt">ConnectivityPlugin</span><span class="p">()])</span>
+</code></pre>
+<h2 id='caching' class='heading'>Caching</h2>
+
+<p>Only <code>GET</code> requests with <code>fileCaching</code> set to <code>.shared</code> or <code>.user</code> are eligible
+for caching.</p>
+
+<p>Cached files are identified by the request URL and HTTP headers. <code>Authorization</code>,
+<code>Proxy-Authorization</code> and <code>Cookie</code> headers are not included, so a cached file
+remains available when an access token is refreshed. A cached file is returned
+before the request is authorized.</p>
+
+<p>Automatic cookie handling is disabled for shared files that do not require
+authorization.</p>
+
+<p>Only files downloaded with an HTTP status code of <code>200</code> are cached. Files that
+exceed the configured capacity or include <code>Cache-Control: no-store</code> in the
+response are excluded.</p>
+<h2 id='user-sessions' class='heading'>User Sessions</h2>
+
+<p>User-specific files are cached only during a user session. Shared files do not
+require one. Begin a user session when a user signs in or when a signed-in user is
+restored at launch, and end it when the user signs out.</p>
+<pre class="highlight swift"><code><span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">beginUserSession</span><span class="p">(</span><span class="nv">identifier</span><span class="p">:</span> <span class="n">identifier</span><span class="p">)</span>
+
+<span class="k">try</span> <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">endUserSession</span><span class="p">()</span>
+</code></pre>
+
+<p>Create a new identifier each time a user signs in and save it with the user&rsquo;s
+credentials. Use the same identifier after an access token is refreshed or the
+application is launched again.</p>
+
+<p>Files downloaded during a user session with <code>fileCaching</code> set to <code>.disabled</code> or
+<code>.user</code> are removed when the session ends. Downloads of these files that are still
+in progress fail.</p>
+<h2 id='plugin-order' class='heading'>Plugin Order</h2>
+
+<p>Add <code>FileCachePlugin</code> before <code><a href="Structs/ConnectivityPlugin.html">ConnectivityPlugin</a></code> to allow cached files to be
+retrieved when the device is offline. Plugins that modify the request URL or
+HTTP headers should be registered before <code>FileCachePlugin</code>.</p>
+
+<p>Use a single <code>FileCachePlugin</code> instance per cache directory. If Atom is configured
+with more than one instance, only the first one caches user-specific files.</p>
+
+                        <a href="Structs/FileCachePlugin.html" class="slightly-smaller">See more</a>
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">struct</span> <span class="kt">FileCachePlugin</span> <span class="p">:</span> <span class="kt"><a href="Protocols/AtomPlugin.html">AtomPlugin</a></span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+              </ul>
+            </div>
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-09)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-23)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>
