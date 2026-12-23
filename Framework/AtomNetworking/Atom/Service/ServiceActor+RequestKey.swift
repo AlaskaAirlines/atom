@@ -17,14 +17,28 @@
 import Foundation
 
 extension ServiceActor {
-    /// Identity of a request for the purpose of in-flight de-duplication.
+    /// A type identifying a request for deduplication.
     ///
-    /// Derived from the pre-authorization request: HTTP method, fully-resolved URL (including query items).
+    /// Data requests are identified by their HTTP method and URL before authorization.
+    /// Downloads are identified after authorization and also take into account HTTP
+    /// headers, session cookies, cookie handling preferences and the user session.
     struct RequestKey: Hashable, Sendable {
-        /// The HTTP method (e.g. `GET`).
+        /// The session cookies associated with the download request.
+        let cookies: String
+
+        /// A flag indicating whether automatic cookie handling is enabled.
+        let handlesCookies: Bool
+
+        /// The HTTP headers associated with the download request.
+        let headerFields: [String: String]
+
+        /// The HTTP method associated with the request.
         let method: String
 
-        /// The absolute, fully-resolved request URL.
+        /// The absolute URL of the request, including any query parameters.
         let url: String
+
+        /// The user session the download belongs to, or `nil` if the file is shared.
+        let userSession: UserSession?
     }
 }

@@ -43,8 +43,15 @@ public protocol Requestable: Sendable {
     var allowsDeduplication: Bool { get }
 
     /// The `ResponseCaching` case indicating whether this request may be served from the cache
-    /// supplied to `ServiceConfiguration`. This value has no effect when no cache was supplied.
+    /// supplied to `ServiceConfiguration`. This value has no effect when no cache was supplied, and none on
+    /// `download()`, whose files only `FileCachePlugin` caches.
     var caching: ResponseCaching { get }
+
+    /// The caching policy used when downloading a file.
+    ///
+    /// File caching requires a configured `FileCachePlugin`.
+    /// This property has no effect on data requests.
+    var fileCaching: FileCaching { get }
 
     /// The base url to initialize `URLRequest` with.
     ///
@@ -94,6 +101,9 @@ extension Requestable {
 
     /// The default value is `.disabled`.
     public var caching: ResponseCaching { .disabled }
+
+    /// The default value is `.disabled`.
+    public var fileCaching: FileCaching { .disabled }
 
     /// The default valus is `URLPath.default`.
     public func path() throws(AtomError) -> URLPath { URLPath.default }
