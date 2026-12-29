@@ -13,6 +13,8 @@ Atom is a lightweight networking library built on top of `URLSession`. It simpli
 - [x] Handles token refresh
 - [x] De-duplicates identical in-flight GET requests
 - [x] Serves responses from a cache you supply and own, opted in per endpoint, off by default
+- [x] Downloads files directly to disk using async/await or a completion handler
+- [x] Caches [shared and user-specific files](#file-caching) across app launches
 - [x] Supports composable plugins wrapped around request execution
 - [x] Fails fast, with a typed error, when the device has no network path, once `ConnectivityPlugin` is installed
 - [x] Handles and applies authorization headers on behalf of the client
@@ -41,6 +43,8 @@ If you are using Xcode, adding Atom as a dependency is even easier. First, selec
 At this point, you can configure your project to use either a branch or a tagged version of the package.
 
 ## Usage
+
+[Downloading a file](#downloading-a-file) · [File caching](#file-caching) · [Response caching](#response-caching) · [Plugins](#plugins) · [Authentication](#authentication)
 Getting started is easy. First, create an instance of Atom.
 
 ```swift
@@ -112,7 +116,206 @@ extension Seatmap {
 }
 ```
 
-Requests are matched on their HTTP method and fully-resolved URL - including query items, but ignoring the `Authorization` header. De-duplication therefore behaves the same across every authentication method. Disable it for endpoints where the same URL can return different responses based on authorization or other request headers.
+For data requests, Atom matches the HTTP method and URL, including query items, before authorization. If two requests to the same URL can return different data based on headers or the signed-in user, set `allowsDeduplication` to `false` for that endpoint.
+
+For downloads, Atom compares requests after authorization. It also considers the request headers, session cookies, cookie handling and the user session for non-shared downloads. Callers sharing a download receive the same file. Cancelling one caller does not cancel the shared transfer.
+
+De-duplication applies only while a request is in progress. Caching allows a later request to reuse a previous result.
+
+### Downloading a file
+
+Use `download()` to download a file directly to disk with the same Atom instance you use for data requests. The Example app uses `ImageEndpoint.photo` to download an image. The returned `AtomDownload` includes the file location and HTTP response.
+
+```swift
+let download = try await atom.enqueue(ImageEndpoint.photo).download()
+
+let fileURL = download.fileURL
+let statusCode = download.statusCode
+let isCached = download.isCachedData
+```
+
+You can also use a completion handler. Atom calls it on the dispatch queue configured for the service.
+
+```swift
+atom.enqueue(ImageEndpoint.photo).download { result in
+    switch result {
+    case .success(let download):
+        print(download.fileURL)
+
+    case .failure(let error):
+        print(error)
+    }
+}
+```
+
+Atom owns the file. Several callers may receive the same file, so treat it as read-only. If you need to keep or modify it, copy it to a location your app manages. Atom cleans up its downloads on a subsequent launch. Files associated with a user session can be removed sooner, when the user signs out.
+
+Use a `.default` or `.ephemeral` session. Downloads on a `.background` session fail with `AtomError.session`. An HTTP status outside `200...299`, including `304 Not Modified`, results in `AtomError.response`.
+
+### Caching
+
+Caching is disabled by default. You can enable either cache or use both with the same Atom instance.
+
+| Method | Configure on the service | Set on the endpoint | What determines when a cached item expires |
+| --- | --- | --- | --- |
+| `resume()` | Supply a `URLCache` | `caching` | The [response caching](#response-caching) policy and HTTP headers |
+| `download()` | Install `FileCachePlugin` | `fileCaching` | The [file cache](#file-caching) expiration interval |
+
+Downloads ignore `URLCache` and `Requestable.caching`. Clearing one cache leaves the other intact.
+
+### File caching
+
+Keep a reference to the file cache so you can remove files and manage the user session. Use one `FileCachePlugin` per cache directory and share it across features.
+
+```swift
+let fileCache = FileCachePlugin()
+
+let configuration = ServiceConfiguration(
+    plugins: [fileCache, ConnectivityPlugin()]
+)
+
+let atom = Atom(serviceConfiguration: configuration)
+```
+
+If your service already uses authentication and a response cache, keep those settings. For example, with your existing `authenticationMethod` and `responseCache`, configure the same Atom instance as follows.
+
+```swift
+let configuration = ServiceConfiguration(
+    authenticationMethod: authenticationMethod,
+    cache: responseCache,
+    plugins: [fileCache, ConnectivityPlugin()]
+)
+
+let atom = Atom(serviceConfiguration: configuration)
+```
+
+**Plugin order matters.** Place `FileCachePlugin` before `ConnectivityPlugin` to make cached files available offline. If the file is missing or expired, the request continues to the next plugin. Place plugins that change the URL or request headers before the file cache.
+
+#### Choosing who can reuse a file
+
+`requiresAuthorization` determines whether Atom applies the configured credentials when it sends a request. `fileCaching` determines who can reuse the downloaded file.
+
+| `FileCaching` | Behavior | Example |
+| --- | --- | --- |
+| `.disabled` | Download the file without adding it to the cache. This is the default. | A document that must be requested each time |
+| `.shared` | Keep the file available across sign-ins, including while signed out. | A destination image |
+| `.user` | Reuse the file only during the current user session. Remove it at sign-out. | A profile photo |
+
+In this example, the service requires authorization for both images. Configure [authentication](#authentication) on the service before requesting either one.
+
+```swift
+enum PhotoEndpoint: Requestable {
+    case destination
+    case profile
+
+    var requiresAuthorization: Bool { true }
+
+    var fileCaching: FileCaching {
+        switch self {
+        case .destination:
+            .shared
+
+        case .profile:
+            .user
+        }
+    }
+
+    func baseURL() throws(AtomError) -> BaseURL {
+        try BaseURL(host: "api.example.com")
+    }
+
+    func path() throws(AtomError) -> URLPath {
+        switch self {
+        case .destination:
+            try URLPath("/destinations/SEA/photo")
+
+        case .profile:
+            try URLPath("/me/photo")
+        }
+    }
+}
+```
+
+When another guest signs in and requests the same Seattle photo, Atom can return the cached file. The guest's profile photo is downloaded separately, even though both guests use the same `/me/photo` URL.
+
+**A cache hit skips authorization.** Use `.shared` only when anyone using the app may see the file, including a signed-out guest. Use `.disabled` if the service needs to verify access on every request. Without an active user session, a `.user` download still goes through the usual request process, but Atom skips the file cache.
+
+#### Signing in and out
+
+The app supplies a `UUID` for each sign-in. Save it alongside the credentials and begin the session before requesting user-specific files.
+
+```swift
+let identifier = UUID()
+
+// Save the identifier with the user's credentials.
+await fileCache.beginUserSession(identifier: identifier)
+```
+
+Keep the same identifier when refreshing an access token. At launch, restore the identifier only if the app restores the same signed-in session.
+
+```swift
+if let identifier = savedSessionIdentifier {
+    await fileCache.beginUserSession(identifier: identifier)
+} else {
+    try await fileCache.endUserSession()
+}
+```
+
+At sign-out, remove the credentials and saved identifier, then finish cleanup before another guest signs in.
+
+```swift
+try await fileCache.endUserSession()
+```
+
+This removes the user's cached files and the files Atom returned during that session for `.user` and `.disabled` downloads. Pending downloads for that session fail when they finish. Shared files remain available.
+
+If removal fails, the session has ended. Handle the error and call `endUserSession()` again to retry cleanup. Generate a new identifier at the next sign-in, even for the same guest.
+
+Clear any images or files your app has loaded or copied separately. If you also cache data responses, [clear those at sign-out](#authenticated-services).
+
+#### What gets cached
+
+Atom caches `GET` downloads with an HTTP status of `200`. It skips responses with `Cache-Control: no-store`, partial responses such as `206`, and files larger than the configured capacity. An oversized file is still returned to the caller.
+
+Atom matches the URL, including query items, and request headers. For `.user` files, it also matches the session identifier. Changing the image width in the URL creates a separate entry. Refreshing a bearer token does not.
+
+`Authorization`, `Proxy-Authorization` and `Cookie` are excluded from the cache key. If a cookie selects different versions of a file within the same session, use `.disabled` or identify the version in the URL. Atom disables automatic cookie handling for `.shared` downloads that don't require authorization.
+
+A file returned by `FileCachePlugin` has `isCachedData` set to `true`, a status code of `200` and the original `Content-Type`, if available. Other response headers are not stored.
+
+#### Capacity and expiration
+
+The defaults are 100 MB and seven days. To change them, set the capacity in bytes and expiration interval in seconds when creating the plugin.
+
+```swift
+let fileCache = FileCachePlugin(
+    capacity: 50_000_000,
+    expiresAfter: 24 * 60 * 60
+)
+```
+
+- Expiration starts when the file is stored. Reading it updates its last access date without extending its lifetime.
+- Atom returns an unexpired file without contacting the service. Once it expires, the next request downloads it again. The file cache does not revalidate files or use HTTP `max-age` to set their lifetime.
+- Shared and user-specific files count toward the same limit. When the cache exceeds that limit, Atom removes the least recently used files first, aiming for 90% of capacity.
+- The limit applies to cached copies. Files returned to callers are stored separately.
+
+#### Removing cached files
+
+```swift
+// Remove the current user's profile photo.
+try await fileCache.remove(for: PhotoEndpoint.profile)
+
+// Check the size of the remaining cached files, in bytes.
+let byteCount = await fileCache.currentByteCount
+
+// Remove all cached files, including shared files.
+await fileCache.removeAll()
+```
+
+Removing a cached file leaves copies already returned to callers in place. It also prevents a transfer that started before removal from adding the file back to the cache. Clearing the cache does not end the user session or cancel downloads in progress.
+
+To try this in the Example app, open **Downloads** and tap **Download Image**. Tap **Download Again** and check that **Source** changes from **Network** to **File Cache**. Tap **Remove from Cache** to request the image from the service again on the next download.
+
 
 ### Response caching
 
@@ -228,7 +431,7 @@ ConnectivityPlugin(monitor: AppNetworkMonitor())
 
 #### Writing a custom plugin
 
-Conform to `AtomPlugin` and implement one function:
+Conform to `AtomPlugin` and implement `send(_:next:)` for data requests. To handle downloads, also implement `download(_:next:)`. By default, Atom forwards downloads to the next handler.
 
 ```swift
 struct LoggingPlugin: AtomPlugin {

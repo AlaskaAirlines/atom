@@ -16,6 +16,8 @@
 		67F83BFA2D28671200B9880A /* Color+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F83BF92D28671200B9880A /* Color+Extensions.swift */; };
 		67F83BFD2D28675900B9880A /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F83BFC2D28675900B9880A /* Constants.swift */; };
 		67F83BFF2D2867B300B9880A /* ContentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F83BFE2D2867B300B9880A /* ContentViewModel.swift */; };
+		67F83C0B2E1F4A1000B9880A /* ImageEndpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F83C0A2E1F4A1000B9880A /* ImageEndpoint.swift */; };
+		67F83C0D2E1F4A1000B9880A /* ImageDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F83C0C2E1F4A1000B9880A /* ImageDownload.swift */; };
 		67F83C022D2869D500B9880A /* AtomNetworking.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 67F83C012D2869D500B9880A /* AtomNetworking.framework */; };
 		67F83C032D2869D500B9880A /* AtomNetworking.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 67F83C012D2869D500B9880A /* AtomNetworking.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
@@ -45,6 +47,8 @@
 		67F83BF92D28671200B9880A /* Color+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Extensions.swift"; sourceTree = "<group>"; };
 		67F83BFC2D28675900B9880A /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		67F83BFE2D2867B300B9880A /* ContentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentViewModel.swift; sourceTree = "<group>"; };
+		67F83C0A2E1F4A1000B9880A /* ImageEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageEndpoint.swift; sourceTree = "<group>"; };
+		67F83C0C2E1F4A1000B9880A /* ImageDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageDownload.swift; sourceTree = "<group>"; };
 		67F83C012D2869D500B9880A /* AtomNetworking.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = AtomNetworking.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -128,6 +132,7 @@
 		67F83BF22D2865AC00B9880A /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				67F83C0C2E1F4A1000B9880A /* ImageDownload.swift */,
 				67F83BF32D2865BA00B9880A /* Joke.swift */,
 			);
 			path = Models;
@@ -136,6 +141,7 @@
 		67F83BF52D28665900B9880A /* Endpoints */ = {
 			isa = PBXGroup;
 			children = (
+				67F83C0A2E1F4A1000B9880A /* ImageEndpoint.swift */,
 				67F83BF62D28667600B9880A /* JokeEndpoint.swift */,
 			);
 			path = Endpoints;
@@ -245,6 +251,8 @@
 				67F83BFF2D2867B300B9880A /* ContentViewModel.swift in Sources */,
 				67F83BF42D2865BA00B9880A /* Joke.swift in Sources */,
 				67F83BF72D28667600B9880A /* JokeEndpoint.swift in Sources */,
+				67F83C0B2E1F4A1000B9880A /* ImageEndpoint.swift in Sources */,
+				67F83C0D2E1F4A1000B9880A /* ImageDownload.swift in Sources */,
 				67F83BFD2D28675900B9880A /* Constants.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

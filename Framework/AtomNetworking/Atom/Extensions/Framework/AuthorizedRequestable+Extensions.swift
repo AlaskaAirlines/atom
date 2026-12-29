@@ -19,8 +19,16 @@ import Foundation
 // MARK: - Protocol Conformance
 
 extension AuthorizedRequestable: Requestable {
+    var allowsDeduplication: Bool {
+        requestable.allowsDeduplication
+    }
+
     var caching: ResponseCaching {
         requestable.caching
+    }
+
+    var fileCaching: FileCaching {
+        requestable.fileCaching
     }
 
     var headerItems: [HeaderItem]? {

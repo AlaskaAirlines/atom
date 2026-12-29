@@ -29,14 +29,26 @@ import Foundation
 /// responseCache.removeAllCachedResponses()
 let responseCache: URLCache = .init(memoryCapacity: 10_000_000, diskCapacity: 0, directory: nil)
 
+/// The file cache handed to AtomNetworking.
+///
+/// It keeps only shared files, such as `ImageEndpoint`, so it holds nothing private to whoever is signed in. Holding
+/// the reference is what makes clearing it a one-line call:
+///
+/// await fileCache.removeAll()
+let fileCache: FileCachePlugin = .init()
+
 /// Global instance of AtomNetworking library.
 let atom: Atom = {
     let method: AuthenticationMethod = .basic(BasicCredential(password: "password", username: "username"))
 
+    // The cache is listed first so it is the outermost plugin, which lets a cache hit be answered before the
+    // connectivity gate gets a chance to refuse the download on an offline device.
+    let plugins: [any AtomPlugin] = [fileCache, ConnectivityPlugin()]
+
     let configuration: ServiceConfiguration = .init(
         authenticationMethod: method,
         cache: responseCache,
-        plugins: [ConnectivityPlugin()],
+        plugins: plugins,
         isLogEnabled: true
     )
 

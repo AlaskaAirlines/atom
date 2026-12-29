@@ -66,6 +66,9 @@
                 <a href="../Enums/BaseURLScheme.html">BaseURLScheme</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Enums/FileCaching.html">FileCaching</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Enums/GrantType.html">GrantType</a>
               </li>
               <li class="nav-group-task">
@@ -132,6 +135,9 @@
                 <a href="../Structs/Atom.html">Atom</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Structs/AtomDownload.html">AtomDownload</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Structs/AtomResponse.html">AtomResponse</a>
               </li>
               <li class="nav-group-task">
@@ -166,6 +172,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="../Structs/DecodedResponse.html">DecodedResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/DownloadNextHandler.html">DownloadNextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/FileCachePlugin.html">FileCachePlugin</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Structs/HeaderItem.html">HeaderItem</a>
@@ -359,6 +371,76 @@ just switching connections. So we wait until the network has been unavailable fo
                 <li class="item">
                   <div>
                     <code>
+                    <a name="/s:14AtomNetworking18ConnectivityPluginV8download_4nextAA0A8DownloadVAA11Requestable_p_AA0G11NextHandlerVtYaAA0A5ErrorOYKF"></a>
+                    <a name="//apple_ref/swift/Method/download(_:next:)" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking18ConnectivityPluginV8download_4nextAA0A8DownloadVAA11Requestable_p_AA0G11NextHandlerVtYaAA0A5ErrorOYKF">download(_:<wbr>next:<wbr>)</a>
+                    </code>
+                      <span class="declaration-note">
+                        Asynchronous
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>Checks for internet connectivity before proceeding with the download.</p>
+<div class="aside aside-throws">
+    <p class="aside-title">Throws</p>
+    <p><code>AtomError.connectivity</code> if the device remains offline beyond the configured settling interval, or an <code><a href="../Enums/AtomError.html">AtomError</a></code> if the download fails.</p>
+
+</div>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="kd">public</span> <span class="kd">func</span> <span class="nf">download</span><span class="p">(</span><span class="n">_</span> <span class="nv">requestable</span><span class="p">:</span> <span class="n">any</span> <span class="kt"><a href="../Protocols/Requestable.html">Requestable</a></span><span class="p">,</span> <span class="nv">next</span><span class="p">:</span> <span class="kt"><a href="../Structs/DownloadNextHandler.html">DownloadNextHandler</a></span><span class="p">)</span> <span class="k">async</span> <span class="nf">throws</span><span class="p">(</span><span class="kt"><a href="../Enums/AtomError.html">AtomError</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt"><a href="../Structs/AtomDownload.html">AtomDownload</a></span></code></pre>
+
+                        </div>
+                      </div>
+                      <div>
+                        <h4>Parameters</h4>
+                        <table class="graybox">
+                          <tbody>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>requestable</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The download request to handle.</p>
+                                </div>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <code>
+                                <em>next</em>
+                                </code>
+                              </td>
+                              <td>
+                                <div>
+                                  <p>The handler used to continue processing the download.</p>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <div>
+                        <h4>Return Value</h4>
+                        <p>An <code><a href="../Structs/AtomDownload.html">AtomDownload</a></code> instance.</p>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
                     <a name="/s:14AtomNetworking18ConnectivityPluginV4send_4nextAA0A8ResponseVAA11Requestable_p_AA11NextHandlerVtYaAA0A5ErrorOYKF"></a>
                     <a name="//apple_ref/swift/Method/send(_:next:)" class="dashAnchor"></a>
                     <a class="token" href="#/s:14AtomNetworking18ConnectivityPluginV4send_4nextAA0A8ResponseVAA11Requestable_p_AA11NextHandlerVtYaAA0A5ErrorOYKF">send(_:<wbr>next:<wbr>)</a>
@@ -432,7 +514,7 @@ just switching connections. So we wait until the network has been unavailable fo
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-09)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-23)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>

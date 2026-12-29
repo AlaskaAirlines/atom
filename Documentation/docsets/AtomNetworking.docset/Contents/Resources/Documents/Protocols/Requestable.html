@@ -66,6 +66,9 @@
                 <a href="../Enums/BaseURLScheme.html">BaseURLScheme</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Enums/FileCaching.html">FileCaching</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Enums/GrantType.html">GrantType</a>
               </li>
               <li class="nav-group-task">
@@ -132,6 +135,9 @@
                 <a href="../Structs/Atom.html">Atom</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Structs/AtomDownload.html">AtomDownload</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Structs/AtomResponse.html">AtomResponse</a>
               </li>
               <li class="nav-group-task">
@@ -166,6 +172,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="../Structs/DecodedResponse.html">DecodedResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/DownloadNextHandler.html">DownloadNextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/FileCachePlugin.html">FileCachePlugin</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Structs/HeaderItem.html">HeaderItem</a>
@@ -408,7 +420,8 @@ between two otherwise-identical concurrent calls.</p>
                       <div class="pointer"></div>
                       <div class="abstract">
                         <p>The <code><a href="../Enums/ResponseCaching.html">ResponseCaching</a></code> case indicating whether this request may be served from the cache
-supplied to <code><a href="../Structs/ServiceConfiguration.html">ServiceConfiguration</a></code>. This value has no effect when no cache was supplied.</p>
+supplied to <code><a href="../Structs/ServiceConfiguration.html">ServiceConfiguration</a></code>. This value has no effect when no cache was supplied, and none on
+<code>download()</code>, whose files only <code><a href="../Structs/FileCachePlugin.html">FileCachePlugin</a></code> caches.</p>
 
                       </div>
                       <h4>Default Implementation</h4>
@@ -421,6 +434,44 @@ supplied to <code><a href="../Structs/ServiceConfiguration.html">ServiceConfigur
                         <div class="language">
                           <p class="aside-title">Swift</p>
                           <pre class="highlight swift"><code><span class="k">var</span> <span class="nv">caching</span><span class="p">:</span> <span class="kt"><a href="../Enums/ResponseCaching.html">ResponseCaching</a></span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
+
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </li>
+                <li class="item">
+                  <div>
+                    <code>
+                    <a name="/s:14AtomNetworking11RequestableP11fileCachingAA04FileE0Ovp"></a>
+                    <a name="//apple_ref/swift/Property/fileCaching" class="dashAnchor"></a>
+                    <a class="token" href="#/s:14AtomNetworking11RequestableP11fileCachingAA04FileE0Ovp">fileCaching</a>
+                    </code>
+                      <span class="declaration-note">
+                        Default implementation
+                      </span>
+                  </div>
+                  <div class="height-container">
+                    <div class="pointer-container"></div>
+                    <section class="section">
+                      <div class="pointer"></div>
+                      <div class="abstract">
+                        <p>The caching policy used when downloading a file.</p>
+
+<p>File caching requires a configured <code><a href="../Structs/FileCachePlugin.html">FileCachePlugin</a></code>.
+This property has no effect on data requests.</p>
+
+                      </div>
+                      <h4>Default Implementation</h4>
+                      <div class="default_impl abstract">
+                        <p>The default value is <code>.disabled</code>.</p>
+
+                      </div>
+                      <div class="declaration">
+                        <h4>Declaration</h4>
+                        <div class="language">
+                          <p class="aside-title">Swift</p>
+                          <pre class="highlight swift"><code><span class="k">var</span> <span class="nv">fileCaching</span><span class="p">:</span> <span class="kt"><a href="../Enums/FileCaching.html">FileCaching</a></span> <span class="p">{</span> <span class="k">get</span> <span class="p">}</span></code></pre>
 
                         </div>
                       </div>
@@ -512,7 +563,7 @@ at the time of a network call by receiving <code><a href="../Enums/RequestableEr
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-09)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-23)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>

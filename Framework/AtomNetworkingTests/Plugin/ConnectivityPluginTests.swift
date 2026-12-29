@@ -166,4 +166,44 @@ final class ConnectivityPluginTests: XCTestCase {
         XCTAssertEqual(reason, .gated)
         XCTAssertNil(interface)
     }
+
+    func testADownloadIsRefusedWhenThePathHasSettledIntoBeingUnsatisfied() async {
+        // Given
+        let snapshot: ConnectivitySnapshot = .init(status: .unsatisfied, changedAt: ContinuousClock().now - .seconds(60))
+        let plugin: ConnectivityPlugin = .init(monitor: StubMonitor(value: snapshot), settlingInterval: .seconds(3))
+
+        let next: DownloadNextHandler = .init { _ in
+            AtomDownload(fileURL: .init(fileURLWithPath: "/tmp/payload"), statusCode: 200)
+        }
+
+        // When
+        var reason: ConnectivityError.Reason?
+
+        do {
+            _ = try await plugin.download(ConnectivityEndpoint(), next: next)
+        } catch {
+            if case let .connectivity(connectivityError) = error {
+                reason = connectivityError.reason
+            }
+        }
+
+        // Then
+        XCTAssertEqual(reason, .gated)
+    }
+
+    func testADownloadIsForwardedWhenThePathIsSatisfied() async throws {
+        // Given
+        let snapshot: ConnectivitySnapshot = .init(status: .satisfied, changedAt: ContinuousClock().now)
+        let plugin: ConnectivityPlugin = .init(monitor: StubMonitor(value: snapshot), settlingInterval: .seconds(3))
+
+        let next: DownloadNextHandler = .init { _ in
+            AtomDownload(fileURL: .init(fileURLWithPath: "/tmp/payload"), statusCode: 200)
+        }
+
+        // When
+        let download: AtomDownload = try await plugin.download(ConnectivityEndpoint(), next: next)
+
+        // Then
+        XCTAssertEqual(download.statusCode, 200)
+    }
 }

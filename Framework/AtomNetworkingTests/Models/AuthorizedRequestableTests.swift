@@ -61,4 +61,34 @@ final class AuthorizedRequestableTests: XCTestCase {
 
         XCTAssertEqual(request?.cachePolicy, .useProtocolCachePolicy)
     }
+
+    func testDeduplicationOptOutSurvivesWrapping() {
+        // Given
+        // The protocol default is `true`, so a wrapper that forwards nothing still reports `true` here. Only a
+        // requestable that opted out can tell a real forward apart from the default.
+        let endpoint: DeduplicationEndpoint = .init(allowsDeduplication: false)
+        let method: AuthenticationMethod = .basic(.init(password: "password", username: "username"))
+
+        // When
+        let authorizedRequestable: AuthorizedRequestable = .init(requestable: endpoint, authorizationHeaderItems: [method.authorizationHeaderItem])
+
+        // Then
+        XCTAssertFalse(authorizedRequestable.allowsDeduplication)
+    }
+
+    func testFileCachingSurvivesWrapping() {
+        // Given
+        // The protocol default is `.disabled`, so only the other policies can tell a real forward apart from the default.
+        let method: AuthenticationMethod = .basic(.init(password: "password", username: "username"))
+
+        for fileCaching in [FileCaching.shared, .user] {
+            let endpoint: DownloadEndpoint = .init(fileCaching: fileCaching, requiresAuthorization: true)
+
+            // When
+            let authorizedRequestable: AuthorizedRequestable = .init(requestable: endpoint, authorizationHeaderItems: [method.authorizationHeaderItem])
+
+            // Then
+            XCTAssertEqual(authorizedRequestable.fileCaching, fileCaching)
+        }
+    }
 }

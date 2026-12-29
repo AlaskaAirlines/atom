@@ -42,6 +42,14 @@ final class RequestableTests: XCTestCase {
             return XCTFail("A requestable declaring no caching member must inherit `.disabled`.")
         }
     }
+
+    func testFileCachingIsDisabledByDefault() {
+        // Given, When
+        let endpoint: MinimalRequestable = .init()
+
+        // Then
+        XCTAssertEqual(endpoint.fileCaching, .disabled)
+    }
 }
 
 // MARK: - MinimalRequestable

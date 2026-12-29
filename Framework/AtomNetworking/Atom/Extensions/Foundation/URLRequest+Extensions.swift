@@ -37,6 +37,20 @@ extension URLRequest {
         """
     }
 
+    /// Creates a `URLRequest` instance for downloading a file.
+    ///
+    /// File caching is handled by `FileCachePlugin`, so downloads ignore the response cache.
+    /// Automatic cookie handling is disabled for shared files that do not require authorization.
+    ///
+    /// - Parameters:
+    ///   - requestable: The `Requestable` instance used to create the download request.
+    init(downloading requestable: Requestable) throws(AtomError) {
+        try self.init(requestable: requestable)
+
+        self.cachePolicy = .reloadIgnoringLocalCacheData
+        self.httpShouldHandleCookies = requestable.fileCaching != .shared || requestable.requiresAuthorization
+    }
+
     /// Creates a `URLRequest` instance given the provided parameter(s).
     ///
     /// - Parameters:

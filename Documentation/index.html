@@ -61,6 +61,9 @@
                 <a href="Enums/BaseURLScheme.html">BaseURLScheme</a>
               </li>
               <li class="nav-group-task">
+                <a href="Enums/FileCaching.html">FileCaching</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="Enums/GrantType.html">GrantType</a>
               </li>
               <li class="nav-group-task">
@@ -127,6 +130,9 @@
                 <a href="Structs/Atom.html">Atom</a>
               </li>
               <li class="nav-group-task">
+                <a href="Structs/AtomDownload.html">AtomDownload</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="Structs/AtomResponse.html">AtomResponse</a>
               </li>
               <li class="nav-group-task">
@@ -161,6 +167,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="Structs/DecodedResponse.html">DecodedResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Structs/DownloadNextHandler.html">DownloadNextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="Structs/FileCachePlugin.html">FileCachePlugin</a>
               </li>
               <li class="nav-group-task">
                 <a href="Structs/HeaderItem.html">HeaderItem</a>
@@ -206,6 +218,8 @@
 <li>[x] Handles token refresh</li>
 <li>[x] De-duplicates identical in-flight GET requests</li>
 <li>[x] Serves responses from a cache you supply and own, opted in per endpoint, off by default</li>
+<li>[x] Downloads files directly to disk using async/await or a completion handler</li>
+<li>[x] Caches <a href="#file-caching">shared and user-specific files</a> across app launches</li>
 <li>[x] Supports composable plugins wrapped around request execution</li>
 <li>[x] Fails fast, with a typed error, when the device has no network path, once <code><a href="Structs/ConnectivityPlugin.html">ConnectivityPlugin</a></code> is installed</li>
 <li>[x] Handles and applies authorization headers on behalf of the client</li>
@@ -234,7 +248,8 @@
 <p>At this point, you can configure your project to use either a branch or a tagged version of the package.</p>
 <h2 id='usage' class='heading'>Usage</h2>
 
-<p>Getting started is easy. First, create an instance of Atom.</p>
+<p><a href="#downloading-a-file">Downloading a file</a> · <a href="#file-caching">File caching</a> · <a href="#response-caching">Response caching</a> · <a href="#plugins">Plugins</a> · <a href="#authentication">Authentication</a>
+Getting started is easy. First, create an instance of Atom.</p>
 <pre class="highlight swift"><code><span class="k">let</span> <span class="nv">atom</span> <span class="o">=</span> <span class="kt">Atom</span><span class="p">()</span>
 </code></pre>
 
@@ -293,7 +308,214 @@
 <span class="p">}</span>
 </code></pre>
 
-<p>Requests are matched on their HTTP method and fully-resolved URL - including query items, but ignoring the <code>Authorization</code> header. De-duplication therefore behaves the same across every authentication method. Disable it for endpoints where the same URL can return different responses based on authorization or other request headers.</p>
+<p>For data requests, Atom matches the HTTP method and URL, including query items, before authorization. If two requests to the same URL can return different data based on headers or the signed-in user, set <code>allowsDeduplication</code> to <code>false</code> for that endpoint.</p>
+
+<p>For downloads, Atom compares requests after authorization. It also considers the request headers, session cookies, cookie handling and the user session for non-shared downloads. Callers sharing a download receive the same file. Cancelling one caller does not cancel the shared transfer.</p>
+
+<p>De-duplication applies only while a request is in progress. Caching allows a later request to reuse a previous result.</p>
+<h3 id='downloading-a-file' class='heading'>Downloading a file</h3>
+
+<p>Use <code>download()</code> to download a file directly to disk with the same Atom instance you use for data requests. The Example app uses <code>ImageEndpoint.photo</code> to download an image. The returned <code><a href="Structs/AtomDownload.html">AtomDownload</a></code> includes the file location and HTTP response.</p>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">download</span> <span class="o">=</span> <span class="k">try</span> <span class="k">await</span> <span class="n">atom</span><span class="o">.</span><span class="nf">enqueue</span><span class="p">(</span><span class="kt">ImageEndpoint</span><span class="o">.</span><span class="n">photo</span><span class="p">)</span><span class="o">.</span><span class="nf">download</span><span class="p">()</span>
+
+<span class="k">let</span> <span class="nv">fileURL</span> <span class="o">=</span> <span class="n">download</span><span class="o">.</span><span class="n">fileURL</span>
+<span class="k">let</span> <span class="nv">statusCode</span> <span class="o">=</span> <span class="n">download</span><span class="o">.</span><span class="n">statusCode</span>
+<span class="k">let</span> <span class="nv">isCached</span> <span class="o">=</span> <span class="n">download</span><span class="o">.</span><span class="n">isCachedData</span>
+</code></pre>
+
+<p>You can also use a completion handler. Atom calls it on the dispatch queue configured for the service.</p>
+<pre class="highlight swift"><code><span class="n">atom</span><span class="o">.</span><span class="nf">enqueue</span><span class="p">(</span><span class="kt">ImageEndpoint</span><span class="o">.</span><span class="n">photo</span><span class="p">)</span><span class="o">.</span><span class="n">download</span> <span class="p">{</span> <span class="n">result</span> <span class="k">in</span>
+    <span class="k">switch</span> <span class="n">result</span> <span class="p">{</span>
+    <span class="k">case</span> <span class="o">.</span><span class="nf">success</span><span class="p">(</span><span class="k">let</span> <span class="nv">download</span><span class="p">):</span>
+        <span class="nf">print</span><span class="p">(</span><span class="n">download</span><span class="o">.</span><span class="n">fileURL</span><span class="p">)</span>
+
+    <span class="k">case</span> <span class="o">.</span><span class="nf">failure</span><span class="p">(</span><span class="k">let</span> <span class="nv">error</span><span class="p">):</span>
+        <span class="nf">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+
+<p>Atom owns the file. Several callers may receive the same file, so treat it as read-only. If you need to keep or modify it, copy it to a location your app manages. Atom cleans up its downloads on a subsequent launch. Files associated with a user session can be removed sooner, when the user signs out.</p>
+
+<p>Use a <code>.default</code> or <code>.ephemeral</code> session. Downloads on a <code>.background</code> session fail with <code>AtomError.session</code>. An HTTP status outside <code>200...299</code>, including <code>304 Not Modified</code>, results in <code>AtomError.response</code>.</p>
+<h3 id='caching' class='heading'>Caching</h3>
+
+<p>Caching is disabled by default. You can enable either cache or use both with the same Atom instance.</p>
+
+<table><thead>
+<tr>
+<th>Method</th>
+<th>Configure on the service</th>
+<th>Set on the endpoint</th>
+<th>What determines when a cached item expires</th>
+</tr>
+</thead><tbody>
+<tr>
+<td><code>resume()</code></td>
+<td>Supply a <code>URLCache</code></td>
+<td><code>caching</code></td>
+<td>The <a href="#response-caching">response caching</a> policy and HTTP headers</td>
+</tr>
+<tr>
+<td><code>download()</code></td>
+<td>Install <code><a href="Structs/FileCachePlugin.html">FileCachePlugin</a></code></td>
+<td><code>fileCaching</code></td>
+<td>The <a href="#file-caching">file cache</a> expiration interval</td>
+</tr>
+</tbody></table>
+
+<p>Downloads ignore <code>URLCache</code> and <code><a href="Protocols/Requestable.html#/s:14AtomNetworking11RequestableP7cachingAA15ResponseCachingOvp">Requestable.caching</a></code>. Clearing one cache leaves the other intact.</p>
+<h3 id='file-caching' class='heading'>File caching</h3>
+
+<p>Keep a reference to the file cache so you can remove files and manage the user session. Use one <code><a href="Structs/FileCachePlugin.html">FileCachePlugin</a></code> per cache directory and share it across features.</p>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">fileCache</span> <span class="o">=</span> <span class="kt">FileCachePlugin</span><span class="p">()</span>
+
+<span class="k">let</span> <span class="nv">configuration</span> <span class="o">=</span> <span class="kt">ServiceConfiguration</span><span class="p">(</span>
+    <span class="nv">plugins</span><span class="p">:</span> <span class="p">[</span><span class="n">fileCache</span><span class="p">,</span> <span class="kt">ConnectivityPlugin</span><span class="p">()]</span>
+<span class="p">)</span>
+
+<span class="k">let</span> <span class="nv">atom</span> <span class="o">=</span> <span class="kt">Atom</span><span class="p">(</span><span class="nv">serviceConfiguration</span><span class="p">:</span> <span class="n">configuration</span><span class="p">)</span>
+</code></pre>
+
+<p>If your service already uses authentication and a response cache, keep those settings. For example, with your existing <code>authenticationMethod</code> and <code>responseCache</code>, configure the same Atom instance as follows.</p>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">configuration</span> <span class="o">=</span> <span class="kt">ServiceConfiguration</span><span class="p">(</span>
+    <span class="nv">authenticationMethod</span><span class="p">:</span> <span class="n">authenticationMethod</span><span class="p">,</span>
+    <span class="nv">cache</span><span class="p">:</span> <span class="n">responseCache</span><span class="p">,</span>
+    <span class="nv">plugins</span><span class="p">:</span> <span class="p">[</span><span class="n">fileCache</span><span class="p">,</span> <span class="kt">ConnectivityPlugin</span><span class="p">()]</span>
+<span class="p">)</span>
+
+<span class="k">let</span> <span class="nv">atom</span> <span class="o">=</span> <span class="kt">Atom</span><span class="p">(</span><span class="nv">serviceConfiguration</span><span class="p">:</span> <span class="n">configuration</span><span class="p">)</span>
+</code></pre>
+
+<p><strong>Plugin order matters.</strong> Place <code><a href="Structs/FileCachePlugin.html">FileCachePlugin</a></code> before <code><a href="Structs/ConnectivityPlugin.html">ConnectivityPlugin</a></code> to make cached files available offline. If the file is missing or expired, the request continues to the next plugin. Place plugins that change the URL or request headers before the file cache.</p>
+<h4 id='choosing-who-can-reuse-a-file' class='heading'>Choosing who can reuse a file</h4>
+
+<p><code>requiresAuthorization</code> determines whether Atom applies the configured credentials when it sends a request. <code>fileCaching</code> determines who can reuse the downloaded file.</p>
+
+<table><thead>
+<tr>
+<th><code><a href="Enums/FileCaching.html">FileCaching</a></code></th>
+<th>Behavior</th>
+<th>Example</th>
+</tr>
+</thead><tbody>
+<tr>
+<td><code>.disabled</code></td>
+<td>Download the file without adding it to the cache. This is the default.</td>
+<td>A document that must be requested each time</td>
+</tr>
+<tr>
+<td><code>.shared</code></td>
+<td>Keep the file available across sign-ins, including while signed out.</td>
+<td>A destination image</td>
+</tr>
+<tr>
+<td><code>.user</code></td>
+<td>Reuse the file only during the current user session. Remove it at sign-out.</td>
+<td>A profile photo</td>
+</tr>
+</tbody></table>
+
+<p>In this example, the service requires authorization for both images. Configure <a href="#authentication">authentication</a> on the service before requesting either one.</p>
+<pre class="highlight swift"><code><span class="kd">enum</span> <span class="kt">PhotoEndpoint</span><span class="p">:</span> <span class="kt">Requestable</span> <span class="p">{</span>
+    <span class="k">case</span> <span class="n">destination</span>
+    <span class="k">case</span> <span class="n">profile</span>
+
+    <span class="k">var</span> <span class="nv">requiresAuthorization</span><span class="p">:</span> <span class="kt">Bool</span> <span class="p">{</span> <span class="kc">true</span> <span class="p">}</span>
+
+    <span class="k">var</span> <span class="nv">fileCaching</span><span class="p">:</span> <span class="kt">FileCaching</span> <span class="p">{</span>
+        <span class="k">switch</span> <span class="k">self</span> <span class="p">{</span>
+        <span class="k">case</span> <span class="o">.</span><span class="nv">destination</span><span class="p">:</span>
+            <span class="o">.</span><span class="n">shared</span>
+
+        <span class="k">case</span> <span class="o">.</span><span class="nv">profile</span><span class="p">:</span>
+            <span class="o">.</span><span class="n">user</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="kd">func</span> <span class="nf">baseURL</span><span class="p">()</span> <span class="nf">throws</span><span class="p">(</span><span class="kt">AtomError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">BaseURL</span> <span class="p">{</span>
+        <span class="k">try</span> <span class="kt">BaseURL</span><span class="p">(</span><span class="nv">host</span><span class="p">:</span> <span class="s">"api.example.com"</span><span class="p">)</span>
+    <span class="p">}</span>
+
+    <span class="kd">func</span> <span class="nf">path</span><span class="p">()</span> <span class="nf">throws</span><span class="p">(</span><span class="kt">AtomError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">URLPath</span> <span class="p">{</span>
+        <span class="k">switch</span> <span class="k">self</span> <span class="p">{</span>
+        <span class="k">case</span> <span class="o">.</span><span class="nv">destination</span><span class="p">:</span>
+            <span class="k">try</span> <span class="kt">URLPath</span><span class="p">(</span><span class="s">"/destinations/SEA/photo"</span><span class="p">)</span>
+
+        <span class="k">case</span> <span class="o">.</span><span class="nv">profile</span><span class="p">:</span>
+            <span class="k">try</span> <span class="kt">URLPath</span><span class="p">(</span><span class="s">"/me/photo"</span><span class="p">)</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre>
+
+<p>When another guest signs in and requests the same Seattle photo, Atom can return the cached file. The guest&rsquo;s profile photo is downloaded separately, even though both guests use the same <code>/me/photo</code> URL.</p>
+
+<p><strong>A cache hit skips authorization.</strong> Use <code>.shared</code> only when anyone using the app may see the file, including a signed-out guest. Use <code>.disabled</code> if the service needs to verify access on every request. Without an active user session, a <code>.user</code> download still goes through the usual request process, but Atom skips the file cache.</p>
+<h4 id='signing-in-and-out' class='heading'>Signing in and out</h4>
+
+<p>The app supplies a <code>UUID</code> for each sign-in. Save it alongside the credentials and begin the session before requesting user-specific files.</p>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">identifier</span> <span class="o">=</span> <span class="kt">UUID</span><span class="p">()</span>
+
+<span class="c1">// Save the identifier with the user's credentials.</span>
+<span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">beginUserSession</span><span class="p">(</span><span class="nv">identifier</span><span class="p">:</span> <span class="n">identifier</span><span class="p">)</span>
+</code></pre>
+
+<p>Keep the same identifier when refreshing an access token. At launch, restore the identifier only if the app restores the same signed-in session.</p>
+<pre class="highlight swift"><code><span class="k">if</span> <span class="k">let</span> <span class="nv">identifier</span> <span class="o">=</span> <span class="n">savedSessionIdentifier</span> <span class="p">{</span>
+    <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">beginUserSession</span><span class="p">(</span><span class="nv">identifier</span><span class="p">:</span> <span class="n">identifier</span><span class="p">)</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="k">try</span> <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">endUserSession</span><span class="p">()</span>
+<span class="p">}</span>
+</code></pre>
+
+<p>At sign-out, remove the credentials and saved identifier, then finish cleanup before another guest signs in.</p>
+<pre class="highlight swift"><code><span class="k">try</span> <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">endUserSession</span><span class="p">()</span>
+</code></pre>
+
+<p>This removes the user&rsquo;s cached files and the files Atom returned during that session for <code>.user</code> and <code>.disabled</code> downloads. Pending downloads for that session fail when they finish. Shared files remain available.</p>
+
+<p>If removal fails, the session has ended. Handle the error and call <code>endUserSession()</code> again to retry cleanup. Generate a new identifier at the next sign-in, even for the same guest.</p>
+
+<p>Clear any images or files your app has loaded or copied separately. If you also cache data responses, <a href="#authenticated-services">clear those at sign-out</a>.</p>
+<h4 id='what-gets-cached' class='heading'>What gets cached</h4>
+
+<p>Atom caches <code>GET</code> downloads with an HTTP status of <code>200</code>. It skips responses with <code>Cache-Control: no-store</code>, partial responses such as <code>206</code>, and files larger than the configured capacity. An oversized file is still returned to the caller.</p>
+
+<p>Atom matches the URL, including query items, and request headers. For <code>.user</code> files, it also matches the session identifier. Changing the image width in the URL creates a separate entry. Refreshing a bearer token does not.</p>
+
+<p><code>Authorization</code>, <code>Proxy-Authorization</code> and <code>Cookie</code> are excluded from the cache key. If a cookie selects different versions of a file within the same session, use <code>.disabled</code> or identify the version in the URL. Atom disables automatic cookie handling for <code>.shared</code> downloads that don&rsquo;t require authorization.</p>
+
+<p>A file returned by <code><a href="Structs/FileCachePlugin.html">FileCachePlugin</a></code> has <code>isCachedData</code> set to <code>true</code>, a status code of <code>200</code> and the original <code>Content-Type</code>, if available. Other response headers are not stored.</p>
+<h4 id='capacity-and-expiration' class='heading'>Capacity and expiration</h4>
+
+<p>The defaults are 100 MB and seven days. To change them, set the capacity in bytes and expiration interval in seconds when creating the plugin.</p>
+<pre class="highlight swift"><code><span class="k">let</span> <span class="nv">fileCache</span> <span class="o">=</span> <span class="kt">FileCachePlugin</span><span class="p">(</span>
+    <span class="nv">capacity</span><span class="p">:</span> <span class="mi">50_000_000</span><span class="p">,</span>
+    <span class="nv">expiresAfter</span><span class="p">:</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">60</span>
+<span class="p">)</span>
+</code></pre>
+
+<ul>
+<li>Expiration starts when the file is stored. Reading it updates its last access date without extending its lifetime.</li>
+<li>Atom returns an unexpired file without contacting the service. Once it expires, the next request downloads it again. The file cache does not revalidate files or use HTTP <code>max-age</code> to set their lifetime.</li>
+<li>Shared and user-specific files count toward the same limit. When the cache exceeds that limit, Atom removes the least recently used files first, aiming for 90% of capacity.</li>
+<li>The limit applies to cached copies. Files returned to callers are stored separately.</li>
+</ul>
+<h4 id='removing-cached-files' class='heading'>Removing cached files</h4>
+<pre class="highlight swift"><code><span class="c1">// Remove the current user's profile photo.</span>
+<span class="k">try</span> <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">remove</span><span class="p">(</span><span class="nv">for</span><span class="p">:</span> <span class="kt">PhotoEndpoint</span><span class="o">.</span><span class="n">profile</span><span class="p">)</span>
+
+<span class="c1">// Check the size of the remaining cached files, in bytes.</span>
+<span class="k">let</span> <span class="nv">byteCount</span> <span class="o">=</span> <span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="n">currentByteCount</span>
+
+<span class="c1">// Remove all cached files, including shared files.</span>
+<span class="k">await</span> <span class="n">fileCache</span><span class="o">.</span><span class="nf">removeAll</span><span class="p">()</span>
+</code></pre>
+
+<p>Removing a cached file leaves copies already returned to callers in place. It also prevents a transfer that started before removal from adding the file back to the cache. Clearing the cache does not end the user session or cancel downloads in progress.</p>
+
+<p>To try this in the Example app, open <strong>Downloads</strong> and tap <strong>Download Image</strong>. Tap <strong>Download Again</strong> and check that <strong>Source</strong> changes from <strong>Network</strong> to <strong>File Cache</strong>. Tap <strong>Remove from Cache</strong> to request the image from the service again on the next download.</p>
 <h3 id='response-caching' class='heading'>Response caching</h3>
 
 <p>Atom only serves a cached response when <strong>both</strong> of these are true:</p>
@@ -404,7 +626,7 @@
 </code></pre>
 <h4 id='writing-a-custom-plugin' class='heading'>Writing a custom plugin</h4>
 
-<p>Conform to <code><a href="Protocols/AtomPlugin.html">AtomPlugin</a></code> and implement one function:</p>
+<p>Conform to <code><a href="Protocols/AtomPlugin.html">AtomPlugin</a></code> and implement <code>send(_:next:)</code> for data requests. To handle downloads, also implement <code>download(_:next:)</code>. By default, Atom forwards downloads to the next handler.</p>
 <pre class="highlight swift"><code><span class="kd">struct</span> <span class="kt">LoggingPlugin</span><span class="p">:</span> <span class="kt">AtomPlugin</span> <span class="p">{</span>
     <span class="kd">func</span> <span class="nf">send</span><span class="p">(</span><span class="n">_</span> <span class="nv">requestable</span><span class="p">:</span> <span class="n">any</span> <span class="kt">Requestable</span><span class="p">,</span> <span class="nv">next</span><span class="p">:</span> <span class="kt">NextHandler</span><span class="p">)</span> <span class="k">async</span> <span class="nf">throws</span><span class="p">(</span><span class="kt">AtomError</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kt">AtomResponse</span> <span class="p">{</span>
         <span class="k">let</span> <span class="nv">started</span> <span class="o">=</span> <span class="kt">ContinuousClock</span><span class="p">()</span><span class="o">.</span><span class="n">now</span>
@@ -550,7 +772,7 @@
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-09)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-23)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>

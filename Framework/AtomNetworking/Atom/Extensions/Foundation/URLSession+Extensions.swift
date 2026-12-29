@@ -17,6 +17,58 @@
 import Foundation
 
 extension URLSession {
+    /// Convenience method to download a file using a `Requestable`.
+    ///
+    /// - Parameters:
+    ///   - requestable: The `Requestable` instance used to download the file.
+    ///
+    /// - Returns: An `AtomDownload` instance containing the file URL and `HTTPURLResponse`.
+    ///
+    /// - Throws: An error if request initialization fails, if `URLSession` returns an error,
+    ///           or if the response status code falls outside the `200...299` range.
+    func download(for requestable: Requestable) async throws(AtomError) -> AtomDownload {
+        do {
+            let request = try URLRequest(downloading: requestable)
+            let requestedAt: ContinuousClock.Instant = .now
+            let (fileURL, response) = try await download(for: request)
+            let atomDownload: AtomDownload = .init(fileURL: fileURL, response: response, requestedAt: requestedAt)
+
+            // Validate the response returned by the service.
+            guard atomDownload.isSuccess else {
+                // Remove the temporary file without loading its contents into memory.
+                try? FileManager.default.removeItem(at: fileURL)
+
+                // Create an error that includes the response object.
+                let error: AtomError = .response(AtomResponse(response: response))
+
+                if requestable.isAuthenticationEndpoint, error.isBadRequest {
+                    // Notify observers that a token refresh has failed.
+                    NotificationCenter.default.post(name: Atom.didFailToRefreshAccessToken, object: nil, userInfo: ["error": error])
+                } else if error.isAuthorizationFailure {
+                    // Notify observers that request authorization has failed.
+                    NotificationCenter.default.post(name: Atom.didFailToAuthorizeRequest, object: nil, userInfo: ["error": error])
+                }
+
+                throw error
+            }
+
+            return atomDownload
+
+        } catch let error as AtomError {
+            // Preserve the original AtomError.
+            throw error
+
+        } catch {
+            // Check if the download failed due to a lack of internet connectivity.
+            guard (error as NSError).code != NSURLErrorNotConnectedToInternet else {
+                throw .connectivity(ConnectivityError(reason: .transport, underlyingError: error))
+            }
+
+            // Create and throw an AtomError with the URLSession error.
+            throw .session(error)
+        }
+    }
+
     /// Convenience method to load data using a `Requestable`, creates and resumes a `URLRequest` internally.
     ///
     /// - Parameters:

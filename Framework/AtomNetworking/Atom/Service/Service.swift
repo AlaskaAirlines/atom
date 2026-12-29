@@ -68,6 +68,31 @@ public final class Service: Sendable {
 
     // MARK: - Functions
 
+    /// Downloads a file using async/await.
+    ///
+    /// The file is downloaded directly to disk without loading its entire contents into memory.
+    /// See `AtomDownload.fileURL` for details on file ownership.
+    ///
+    /// - Returns: An `AtomDownload` instance containing the file URL and response.
+    /// - Throws:  An `AtomError` if the download fails.
+    public func download() async throws(AtomError) -> AtomDownload {
+        try await serviceActor.download(for: requestable, userSession: serviceActor.userSession(for: requestable))
+    }
+
+    /// Downloads a file using a completion handler.
+    ///
+    /// The completion handler is called on the dispatch queue specified in `ServiceConfiguration`.
+    /// See `AtomDownload.fileURL` for details on file ownership.
+    ///
+    /// - Parameters:
+    ///   - completion: The closure called when the download completes or fails.
+    public func download(_ completion: @Sendable @escaping (Result<AtomDownload, AtomError>) -> Void) {
+        // The user session may change before the task starts.
+        let userSession: UserSession? = serviceActor.userSession(for: requestable)
+
+        Task { await serviceActor.download(for: requestable, userSession: userSession, completion: completion) }
+    }
+
     /// Executes the request using async/await and decodes the result.
     ///
     /// If the token is expired, the shared actor ensures only one refresh

@@ -66,6 +66,9 @@
                 <a href="../Enums/BaseURLScheme.html">BaseURLScheme</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Enums/FileCaching.html">FileCaching</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Enums/GrantType.html">GrantType</a>
               </li>
               <li class="nav-group-task">
@@ -132,6 +135,9 @@
                 <a href="../Structs/Atom.html">Atom</a>
               </li>
               <li class="nav-group-task">
+                <a href="../Structs/AtomDownload.html">AtomDownload</a>
+              </li>
+              <li class="nav-group-task">
                 <a href="../Structs/AtomResponse.html">AtomResponse</a>
               </li>
               <li class="nav-group-task">
@@ -166,6 +172,12 @@
               </li>
               <li class="nav-group-task">
                 <a href="../Structs/DecodedResponse.html">DecodedResponse</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/DownloadNextHandler.html">DownloadNextHandler</a>
+              </li>
+              <li class="nav-group-task">
+                <a href="../Structs/FileCachePlugin.html">FileCachePlugin</a>
               </li>
               <li class="nav-group-task">
                 <a href="../Structs/HeaderItem.html">HeaderItem</a>
@@ -203,15 +215,10 @@
 
                 </div>
               </div>
-            <p>The handler a plugin calls to hand a request to the rest of the pipeline.</p>
+            <p>A handler used by a plugin to continue processing a request.</p>
 
-<p>Calling this runs every remaining plugin, then de-duplication, authorization, and finally the transport. A
-plugin that returns without calling it has short circuited the request.</p>
-
-<p>This is a type rather than a closure alias on purpose. Typed throws in a <em>function type</em> requires iOS 18
-runtime support, and the library targets iOS 17. Wrapping an untyped closure and restoring the typed
-error at the call boundary keeps <code>throws(AtomError)</code> on the API without raising the deployment target, the
-same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation</code> already use.</p>
+<p>Calling the handler passes the request to the next plugin or, if there
+are no remaining plugins, to Atom for execution.</p>
 
           </section>
           <section class="section task-group-section">
@@ -262,7 +269,7 @@ same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation<
                               </td>
                               <td>
                                 <div>
-                                  <p>The work representing the rest of the pipeline.</p>
+                                  <p>The closure used to continue processing the request.</p>
                                 </div>
                               </td>
                             </tr>
@@ -301,10 +308,10 @@ same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation<
                     <section class="section">
                       <div class="pointer"></div>
                       <div class="abstract">
-                        <p>Passes the request to the rest of the pipeline.</p>
+                        <p>Continues processing the request.</p>
 <div class="aside aside-throws">
     <p class="aside-title">Throws</p>
-    <p><code><a href="../Enums/AtomError.html">AtomError</a></code>, mapped from any underlying error.</p>
+    <p>An <code><a href="../Enums/AtomError.html">AtomError</a></code> if the request fails.</p>
 
 </div>
 
@@ -329,7 +336,7 @@ same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation<
                               </td>
                               <td>
                                 <div>
-                                  <p>The request to pass along.</p>
+                                  <p>The request to process.</p>
                                 </div>
                               </td>
                             </tr>
@@ -338,7 +345,7 @@ same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation<
                       </div>
                       <div>
                         <h4>Return Value</h4>
-                        <p>The raw <code><a href="../Structs/AtomResponse.html">AtomResponse</a></code>.</p>
+                        <p>An <code><a href="../Structs/AtomResponse.html">AtomResponse</a></code> instance.</p>
                       </div>
                     </section>
                   </div>
@@ -348,7 +355,7 @@ same trick <code>Task.typedValue()</code> and <code>withAtomCheckedContinuation<
           </section>
         </section>
         <section id="footer">
-          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-09)</p>
+          <p>&copy; 2026 <a class="link" href="" target="_blank" rel="external noopener"></a>. All rights reserved. (Last updated: 2026-12-23)</p>
           <p>Generated by <a class="link" href="https://github.com/realm/jazzy" target="_blank" rel="external noopener">jazzy ♪♫ v0.15.3</a>, a <a class="link" href="https://realm.io" target="_blank" rel="external noopener">Realm</a> project.</p>
         </section>
       </article>

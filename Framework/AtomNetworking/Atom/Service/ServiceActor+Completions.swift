@@ -115,4 +115,31 @@ extension ServiceActor {
             }
         }
     }
+
+    /// Downloads a file using a completion handler.
+    ///
+    /// The completion handler is called on the dispatch queue specified in `ServiceConfiguration`.
+    ///
+    /// - Parameters:
+    ///   - requestable: The download request to process.
+    ///   - userSession: The user session the download belongs to, if any.
+    ///   - completion:  The closure called when the download completes or fails.
+    func download(for requestable: any Requestable, userSession: UserSession?, completion: @Sendable @escaping (Result<AtomDownload, AtomError>) -> Void) {
+        Task {
+            do {
+                // Perform the async download operation on the session actor.
+                let value = try await download(for: requestable, userSession: userSession)
+
+                // Dispatch the success completion asynchronously to the specified queue (e.g., for UI/main thread safety).
+                serviceConfiguration.dispatchQueue.async {
+                    completion(.success(value))
+                }
+            } catch {
+                // Map and dispatch the failure completion asynchronously, converting generic errors to AtomError.
+                serviceConfiguration.dispatchQueue.async {
+                    completion(.failure((error as? AtomError) ?? .unexpected))
+                }
+            }
+        }
+    }
 }

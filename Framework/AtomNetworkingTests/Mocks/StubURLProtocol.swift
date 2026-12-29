@@ -41,10 +41,25 @@ final class StubURLProtocol: URLProtocol {
     /// The number of requests that reached the transport since the stub was armed.
     private nonisolated(unsafe) static var count: Int = 0
 
+    /// The most recent request that reached the transport.
+    private nonisolated(unsafe) static var recordedRequest: URLRequest?
+
     /// The outcome every request is answered with.
     private nonisolated(unsafe) static var stubbed: Outcome = .success(statusCode: 200, data: .init())
 
+    /// The response header fields every request is answered with.
+    private nonisolated(unsafe) static var stubbedHeaderFields: [String: String]?
+
     // MARK: - Static Computed Properties
+
+    /// Returns the response header fields every request is answered with.
+    static var headerFields: [String: String]? {
+        lock.lock()
+
+        defer { lock.unlock() }
+
+        return stubbedHeaderFields
+    }
 
     /// Returns the outcome every request is answered with.
     static var outcome: Outcome {
@@ -53,6 +68,15 @@ final class StubURLProtocol: URLProtocol {
         defer { lock.unlock() }
 
         return stubbed
+    }
+
+    /// Returns the most recent request that reached the transport, if any.
+    static var lastRequest: URLRequest? {
+        lock.lock()
+
+        defer { lock.unlock() }
+
+        return recordedRequest
     }
 
     /// Returns the number of requests that reached the transport since the stub was armed.
@@ -84,14 +108,16 @@ final class StubURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
-        StubURLProtocol.recordRequest()
+        StubURLProtocol.record(request)
 
         switch StubURLProtocol.outcome {
         case let .failure(error):
             client?.urlProtocol(self, didFailWithError: error)
 
         case let .success(statusCode, data):
-            guard let url = request.url, let response = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: nil, headerFields: nil) else {
+            guard let url = request.url,
+                  let response = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: nil, headerFields: StubURLProtocol.headerFields)
+            else {
                 client?.urlProtocol(self, didFailWithError: URLError(.badURL))
 
                 return
@@ -112,20 +138,35 @@ final class StubURLProtocol: URLProtocol {
     /// - Parameters:
     ///   - outcome: The outcome every subsequent request is answered with.
     static func arm(with outcome: Outcome) {
+        arm(with: outcome, headerFields: nil)
+    }
+
+    /// Arms the stub with an outcome and response header fields, and clears the request count.
+    ///
+    /// - Parameters:
+    ///   - outcome:      The outcome every subsequent request is answered with.
+    ///   - headerFields: The response header fields every subsequent request is answered with.
+    static func arm(with outcome: Outcome, headerFields: [String: String]?) {
         lock.lock()
 
         defer { lock.unlock() }
 
         count = 0
+        recordedRequest = nil
         stubbed = outcome
+        stubbedHeaderFields = headerFields
     }
 
     /// Records that a request reached the transport.
-    static func recordRequest() {
+    ///
+    /// - Parameters:
+    ///   - request: The request that reached the transport.
+    static func record(_ request: URLRequest) {
         lock.lock()
 
         defer { lock.unlock() }
 
         count += 1
+        recordedRequest = request
     }
 }

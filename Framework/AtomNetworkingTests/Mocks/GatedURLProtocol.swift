@@ -51,10 +51,25 @@ final class GatedURLProtocol: URLProtocol {
     /// The requests that arrived while the gate was closed and are still waiting to be answered.
     private nonisolated(unsafe) static var parked: [GatedURLProtocol] = .init()
 
+    /// Every request that reached the transport since the gate was armed, in arrival order.
+    private nonisolated(unsafe) static var received: [URLRequest] = .init()
+
     /// The outcome every request is answered with.
     private nonisolated(unsafe) static var stubbed: Outcome = .success(statusCode: 200, data: .init())
 
+    /// The response header fields every request is answered with.
+    private nonisolated(unsafe) static var stubbedHeaderFields: [String: String]?
+
     // MARK: - Static Computed Properties
+
+    /// Returns the response header fields every request is answered with.
+    static var headerFields: [String: String]? {
+        lock.lock()
+
+        defer { lock.unlock() }
+
+        return stubbedHeaderFields
+    }
 
     /// Returns the outcome every request is answered with.
     static var outcome: Outcome {
@@ -63,6 +78,15 @@ final class GatedURLProtocol: URLProtocol {
         defer { lock.unlock() }
 
         return stubbed
+    }
+
+    /// Returns every request that reached the transport since the gate was armed, in arrival order.
+    static var requests: [URLRequest] {
+        lock.lock()
+
+        defer { lock.unlock() }
+
+        return received
     }
 
     /// Returns the number of requests that reached the transport since the gate was armed.
@@ -97,6 +121,7 @@ final class GatedURLProtocol: URLProtocol {
         GatedURLProtocol.lock.lock()
 
         GatedURLProtocol.count += 1
+        GatedURLProtocol.received.append(request)
 
         let isAnsweredNow: Bool = GatedURLProtocol.isOpen
 
@@ -120,6 +145,16 @@ final class GatedURLProtocol: URLProtocol {
     /// - Parameters:
     ///   - outcome: The outcome every subsequent request is answered with.
     static func arm(with outcome: Outcome) {
+        arm(with: outcome, headerFields: nil)
+    }
+
+    /// Arms the gate with an outcome and response header fields, closes it, and clears the request count along with
+    /// any parked requests.
+    ///
+    /// - Parameters:
+    ///   - outcome:      The outcome every subsequent request is answered with.
+    ///   - headerFields: The response header fields every subsequent request is answered with.
+    static func arm(with outcome: Outcome, headerFields: [String: String]?) {
         lock.lock()
 
         defer { lock.unlock() }
@@ -127,7 +162,9 @@ final class GatedURLProtocol: URLProtocol {
         count = 0
         isOpen = false
         parked = .init()
+        received = .init()
         stubbed = outcome
+        stubbedHeaderFields = headerFields
     }
 
     /// Opens the gate and answers every request parked behind it.
@@ -156,7 +193,9 @@ final class GatedURLProtocol: URLProtocol {
             client?.urlProtocol(self, didFailWithError: error)
 
         case let .success(statusCode, data):
-            guard let url = request.url, let response = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: nil, headerFields: nil) else {
+            guard let url = request.url,
+                  let response = HTTPURLResponse(url: url, statusCode: statusCode, httpVersion: nil, headerFields: GatedURLProtocol.headerFields)
+            else {
                 client?.urlProtocol(self, didFailWithError: URLError(.badURL))
 
                 return
